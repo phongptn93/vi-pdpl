@@ -1,6 +1,6 @@
 {
   "name": "vi-pdpl",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "description": "Giữ hồ sơ bảo vệ dữ liệu cá nhân khớp với mã nguồn theo Luật 91/2025/QH15, NĐ 356/2025, NĐ 330/2026: danh mục dữ liệu, luồng ra nước ngoài, chặn ở PR, bản nháp Mẫu 09/10/08. Skill Claude Code + CLI, không phụ thuộc.",
   "type": "module",
@@ -10,7 +10,8 @@
   "main": "src/scan.js",
   "scripts": {
     "test": "node --test",
-    "check": "npm test"
+    "check": "npm test",
+    "demo": "node scripts/demo-svg.js"
   },
   "engines": {
     "node": ">=18.17"
@@ -23,7 +24,8 @@
     "skills",
     "templates",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "docs"
   ],
   "repository": {
     "type": "git",

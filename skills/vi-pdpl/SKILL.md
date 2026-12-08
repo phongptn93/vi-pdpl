@@ -9,34 +9,34 @@ allowed-tools: Read, Bash, Grep, Glob
 ## 0. Nguyên tắc không đổi
 
 1. **Không tư vấn pháp lý.** Báo "chưa thấy", "cần xác nhận", không bao giờ kết luận "đã tuân thủ" hay "vi phạm".
-2. **Chỉ trích dẫn qua kho.** Số điều, nguyên văn chỉ lấy từ `vi-pdpl law <mã>` hoặc `law --tim "<từ>"`. Không có trong kho ⇒ nói "chưa có trong kho", **không** điền số điều theo trí nhớ. Mục có `kiemTra: chep-tay-tu-anh-scan` (NĐ 330) ⇒ ghi kèm "chưa soát lại với bản gốc".
+2. **Chỉ trích dẫn qua kho.** Số điều, nguyên văn chỉ lấy từ `vi-pdpl law <mã>` hoặc `law --search "<từ>"`. Không có trong kho ⇒ nói "chưa có trong kho", **không** điền số điều theo trí nhớ. Mục có `kiemTra: chep-tay-tu-anh-scan` (NĐ 330) ⇒ ghi kèm "chưa soát lại với bản gốc".
 3. **Không làm rò dữ liệu.** Không in nguyên giá trị CCCD, số điện thoại… tìm được.
 4. Người dùng nhắc "Nghị định 13/2023" ⇒ nói ngắn: hết hiệu lực từ 01/01/2026 (`law L91.chuyen-tiep.ho-so-nd13`), thay bằng Luật 91 + NĐ 356.
 
-CLI: `node <gốc>/bin/vi-pdpl.js` (gốc = hai cấp trên thư mục skill). Node ≥ 18, không cài gói.
+CLI: `node <gốc>/bin/vi-pdpl.js` (gốc = hai cấp trên thư mục skill). Node ≥ 18, không cài gói. Lệnh, cờ, giá trị chuẩn là tiếng Anh; tên tiếng Việt cũ (`ho-so`, `--vai-tro xu-ly`…) vẫn chạy. Khi gợi ý lệnh cho người dùng, dùng tên tiếng Anh. Thêm `--format md` khi cần dán kết quả vào câu trả lời (mặc định ở terminal là kiểu có màu).
 
 ## 1. Chọn việc
 
 | Người dùng hỏi | Lệnh |
 |---|---|
 | Hệ thống lưu dữ liệu cá nhân gì, cột nào nhạy cảm, lập danh mục dữ liệu | `inventory <thư-mục-backend>` |
-| Có gửi dữ liệu ra nước ngoài không, dùng AI / Zalo / cloud có sao không | `flows <thư-mục> --noi-bo <tên-miền-công-ty>` |
+| Có gửi dữ liệu ra nước ngoài không, dùng AI / Zalo / cloud có sao không | `flows <thư-mục> --internal <tên-miền-công-ty>` |
 | Có lộ CCCD, số điện thoại, token trong code / log không | `scan <đường-dẫn>` |
-| Luật nói gì về X | `law --tim "X"` rồi `law <mã>` |
-| **Soạn / cập nhật hồ sơ đánh giá tác động** | `khai-bao <thư-mục>` (tạo tệp khai báo) → hỏi người dùng các ô trống → `ho-so <thư-mục> --loai xu-ly\|xuyen-bien-gioi` |
-| PR / nhánh này có thay đổi gì phải khai trong hồ sơ không; thiết lập kiểm tự động | `snapshot` (một lần, commit baseline) rồi `diff --fail-on can-cap-nhat`; mẫu CI: `templates/azure-pipelines-vi-pdpl.yml` |
-| Rà một hồ sơ đã có (docx / md) | `check-doc <tệp> --nguon <thư-mục-mã>` |
-| Màn hình nào thu thập dữ liệu cá nhân, có dùng camera / định vị / tải tệp không | `thu-thap <thư-mục-giao-diện>` |
-| Dữ liệu gì đi vào lệnh gọi AI, có che trước khi gửi không | `goi-ai <thư-mục>` rồi ĐỌC các tệp nó liệt kê |
-| Có sự cố lộ / mất dữ liệu, phải làm gì, hạn bao giờ | `su-co --vai-tro <vai-trò> --phat-hien "dd/mm/yyyy hh:mm" [--loai-du-lieu …]` |
+| Luật nói gì về X | `law --search "X"` rồi `law <mã>` |
+| **Soạn / cập nhật hồ sơ đánh giá tác động** | `declare <thư-mục>` (tạo tệp khai báo) → hỏi người dùng các ô trống → `dpia <thư-mục> --type processing\|transfer` |
+| PR / nhánh này có thay đổi gì phải khai trong hồ sơ không; thiết lập kiểm tự động | `snapshot` (một lần, commit baseline) rồi `diff --fail-on update`; mẫu CI: `templates/azure-pipelines-vi-pdpl.yml` |
+| Rà một hồ sơ đã có (docx / md) | `check-doc <tệp> --source <thư-mục-mã>` |
+| Màn hình nào thu thập dữ liệu cá nhân, có dùng camera / định vị / tải tệp không | `collect <thư-mục-giao-diện>` |
+| Dữ liệu gì đi vào lệnh gọi AI, có che trước khi gửi không | `ai-trace <thư-mục>` rồi ĐỌC các tệp nó liệt kê |
+| Có sự cố lộ / mất dữ liệu, phải làm gì, hạn bao giờ | `incident --role controller|joint|processor|third-party --detected-at "dd/mm/yyyy hh:mm" [--data location,biometric,financial]` |
 
-**khai-bao**: `.vi-pdpl/khai-bao.json` giữ phần mã nguồn không biết. Chạy lại không ghi đè phần đã điền, chỉ thêm khoá mới (vd bên nhận mới). **Không** tự điền mục đích, cơ sở pháp lý, thời hạn lưu, người phụ trách, mã số thuế, các câu Có/Không (chuyển giao có thu phí, sàn dữ liệu, kinh doanh dịch vụ xử lý) — hỏi người dùng. `benNhan.<id>.duLieuGuiDi` có thể điền từ việc đọc mã (adapter, tool, kênh), ghi rõ "theo mã nguồn ngày … — cần xác nhận".
+**declare**: `.vi-pdpl/khai-bao.json` giữ phần mã nguồn không biết. Chạy lại không ghi đè phần đã điền, chỉ thêm khoá mới (vd bên nhận mới). **Không** tự điền mục đích, cơ sở pháp lý, thời hạn lưu, người phụ trách, mã số thuế, các câu Có/Không (chuyển giao có thu phí, sàn dữ liệu, kinh doanh dịch vụ xử lý) — hỏi người dùng. `benNhan.<id>.duLieuGuiDi` có thể điền từ việc đọc mã (adapter, tool, kênh), ghi rõ "theo mã nguồn ngày … — cần xác nhận".
 
-**ho-so**: mặc định in theo bố cục **Mẫu 10** (xử lý) / **Mẫu 09** (xuyên biên giới), nhãn và hướng dẫn nguyên văn Công báo. Ô 3.1 / 3.2 tích ☑ theo tên cột, kèm bằng chứng — đọc lại các ô tích từ cột tin cậy `trung-binh` (vd CustomerName của doanh nghiệp không phải họ tên cá nhân). Email, IP, mã nhân viên rơi vào ô "Các thông tin khác…" vì Điều 3 không có ô riêng. Hai ô in lặp ở 3.2 Mẫu 10 là lỗi bản gốc, không đếm trùng.
+**dpia**: mặc định in theo bố cục **Mẫu 10** (xử lý) / **Mẫu 09** (xuyên biên giới), nhãn và hướng dẫn nguyên văn Công báo. Ô 3.1 / 3.2 tích ☑ theo tên cột, kèm bằng chứng — đọc lại các ô tích từ cột tin cậy `trung-binh` (vd CustomerName của doanh nghiệp không phải họ tên cá nhân). Email, IP, mã nhân viên rơi vào ô "Các thông tin khác…" vì Điều 3 không có ô riêng. Hai ô in lặp ở 3.2 Mẫu 10 là lỗi bản gốc, không đếm trùng.
 
 **check-doc**: chấm "có nhắc tới", không chấm chất lượng. Bỏ qua tiêu đề chép nguyên văn luật và dòng gợi ý `[CẦN BỔ SUNG]` (không thì bản nháp rỗng vẫn đạt). Đọc được .docx, .md, .txt, .html; PDF phải chuyển sang chữ trước.
 
-**diff**: mức `can-cap-nhat` = bên xử lý / bên thứ ba mới ở nước ngoài hoặc tuỳ vùng, hoặc loại dữ liệu nhạy cảm mới (NĐ 356 Điều 20 khoản 1: cập nhật định kỳ 06 tháng). **Không** nói "phải cập nhật trong 10 ngày": trường hợp 10 ngày (khoản 2) là thay đổi tổ chức / ngành nghề, mã nguồn không thấy được. Bảng đổi tên được nhận ra (tên gần giống + cột trùng ≥ 50%) và chỉ ghi nhận.
+**diff**: mức `update` (`can-cap-nhat` trong JSON) = bên xử lý / bên thứ ba mới ở nước ngoài hoặc tuỳ vùng, hoặc loại dữ liệu nhạy cảm mới (NĐ 356 Điều 20 khoản 1: cập nhật định kỳ 06 tháng). **Không** nói "phải cập nhật trong 10 ngày": trường hợp 10 ngày (khoản 2) là thay đổi tổ chức / ngành nghề, mã nguồn không thấy được. Bảng đổi tên được nhận ra (tên gần giống + cột trùng ≥ 50%) và chỉ ghi nhận.
 
 Thêm `--format json` khi cần xử lý tiếp. Báo cáo Markdown dài ⇒ ghi ra tệp, chỉ đưa phần tóm tắt vào câu trả lời.
 
@@ -60,9 +60,9 @@ Thêm `--format json` khi cần xử lý tiếp. Báo cáo Markdown dài ⇒ ghi
 3. Đường dẫn tệp báo cáo đầy đủ.
 4. Một dòng trạng thái kho (CLI in sẵn ở cuối).
 
-**goi-ai**: chỉ khoanh vùng (điểm gọi → lần ngược qua interface → định danh dáng cá nhân, hàm che). Phải mở các tệp được liệt kê, xác định dữ liệu thật sự ghép vào request, rồi ghi vào `khai-bao.json` `benNhan.<id>.duLieuGuiDi` kèm "theo mã nguồn ngày … — cần xác nhận". Hàm che chỉ tính là che dữ liệu cá nhân khi thân hàm có bằng chứng (điện thoại, email, CCCD…); tên "Scrub / Mask" chưa đủ. Dữ liệu người dùng gõ / tải lên lúc chạy thì mã không cho biết — nói rõ.
+**ai-trace**: chỉ khoanh vùng (điểm gọi → lần ngược qua interface → định danh dáng cá nhân, hàm che). Phải mở các tệp được liệt kê, xác định dữ liệu thật sự ghép vào request, rồi ghi vào `khai-bao.json` `benNhan.<id>.duLieuGuiDi` kèm "theo mã nguồn ngày … — cần xác nhận". Hàm che chỉ tính là che dữ liệu cá nhân khi thân hàm có bằng chứng (điện thoại, email, CCCD…); tên "Scrub / Mask" chưa đủ. Dữ liệu người dùng gõ / tải lên lúc chạy thì mã không cho biết — nói rõ.
 
-**su-co**: hỏi vai trò trước nếu chưa rõ — với SaaS, nhà cung cấp phần mềm thường là **bên xử lý**: chỉ phải báo **kịp thời** cho bên kiểm soát (khách hàng), không có đồng hồ 72 giờ riêng; bên kiểm soát mới báo cơ quan chuyên trách ≤ 72 giờ. Vị trí / sinh trắc: thêm báo chủ thể ≤ 72 giờ (NĐ 356 Điều 29). Tài chính, ngân hàng, tín dụng: NĐ 356 Điều 8 khoản 3. Việc vi phạm có "có thể gây tổn hại…" không là phán đoán của người phụ trách — không tự quyết.
+**incident**: hỏi vai trò trước nếu chưa rõ — với SaaS, nhà cung cấp phần mềm thường là **bên xử lý**: chỉ phải báo **kịp thời** cho bên kiểm soát (khách hàng), không có đồng hồ 72 giờ riêng; bên kiểm soát mới báo cơ quan chuyên trách ≤ 72 giờ. Vị trí / sinh trắc: thêm báo chủ thể ≤ 72 giờ (NĐ 356 Điều 29). Tài chính, ngân hàng, tín dụng: NĐ 356 Điều 8 khoản 3. Việc vi phạm có "có thể gây tổn hại…" không là phán đoán của người phụ trách — không tự quyết.
 
 ## 4. Chưa có
 

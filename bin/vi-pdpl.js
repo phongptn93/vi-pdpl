@@ -15,18 +15,21 @@ import { DETECTORS } from '../src/detectors.js';
 import { LAW, lawStatus, cite, searchLaw } from '../src/law/index.js';
 import { inventory, summarize } from '../src/inventory.js';
 import { flows } from '../src/flows.js';
+import { c, pad, wrap, paint, SYM, citeShort, citeList, outputMode } from '../src/term.js';
 import { thuThap } from '../src/thu-thap.js';
 import { goiAi } from '../src/goi-ai.js';
 import { renderSuCo } from '../src/su-co.js';
 import { renderForm, orgFiller } from '../src/forms.js';
+import { normalizeArgs, BOOLEAN_FLAGS, COMMANDS as NAMES } from '../src/cli-names.js';
 
-const args = process.argv.slice(2);
+// Lệnh / cờ / giá trị tiếng Việt cũ được đổi về tên chuẩn tiếng Anh ngay tại đây (src/cli-names.js).
+const args = normalizeArgs(process.argv.slice(2));
 const cmd = args[0];
 const flag = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 function positional() {
   const out = [];
   for (let i = 1; i < args.length; i++) {
-    if (args[i].startsWith('--')) { i++; continue; } // bỏ cờ và giá trị của nó
+    if (args[i].startsWith('--')) { if (!BOOLEAN_FLAGS.has(args[i].slice(2))) i++; continue; } // bỏ cờ và giá trị của nó
     out.push(args[i]);
   }
   return out;
@@ -94,7 +97,7 @@ function cmdInventory() {
 
 function cmdFlows() {
   const root = positional()[0] ?? '.';
-  const internal = (flag('--noi-bo') ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+  const internal = (flag('--internal') ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
   const { providers, unknown } = flows(root, { internal });
   if (json) return console.log(JSON.stringify({ providers: providers.map((p) => ({ ...p, refs: p.refs.map((r) => ({ ...r, file: relative(root, r.file) })) })), unknown }, null, 2));
   console.log(`# Luồng dữ liệu ra dịch vụ bên ngoài — ${root}\n\n${DISCLAIMER}\n`);
@@ -121,7 +124,7 @@ function cmdFlows() {
 }
 
 function cmdLaw() {
-  const q = flag('--tim');
+  const q = flag('--search');
   if (q) {
     for (const l of searchLaw(q)) console.log(`${l.key}\t${l.vanBan}, ${l.dieu} — ${l.tieuDe}`);
     return;
@@ -137,12 +140,12 @@ function cmdExplain() {
   console.log(`${d.id} — ${d.label} (${d.level})\nCách sửa: ${d.fix}\nCăn cứ: ${d.canCu.map(cite).join('; ')}`);
 }
 
-const internalOpt = () => (flag('--noi-bo') ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+const internalOpt = () => (flag('--internal') ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
 
 function cmdSnapshot() {
   const root = positional()[0] ?? '.';
   const out = flag('--out') ?? join(root, '.vi-pdpl', 'baseline.json');
-  const snap = buildSnapshot(root, { internal: internalOpt(), giaoDien: flag('--giao-dien') ?? null });
+  const snap = buildSnapshot(root, { internal: internalOpt(), giaoDien: flag('--frontend') ?? null });
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, `${JSON.stringify(snap, null, 2)}\n`);
   const real = snap.inventory.filter((r) => !r.audit);
@@ -157,13 +160,17 @@ function cmdDiff() {
   const basePath = flag('--baseline') ?? join(root, '.vi-pdpl', 'baseline.json');
   let base;
   try { base = JSON.parse(readFileSync(basePath, 'utf8')); } catch { console.error(`Không đọc được baseline ${basePath}. Chạy \`vi-pdpl snapshot\` trước.`); process.exitCode = 2; return; }
-  const cur = flag('--current') ? JSON.parse(readFileSync(flag('--current'), 'utf8')) : buildSnapshot(root, { internal: internalOpt(), giaoDien: flag('--giao-dien') ?? null });
+  const cur = flag('--current') ? JSON.parse(readFileSync(flag('--current'), 'utf8')) : buildSnapshot(root, { internal: internalOpt(), giaoDien: flag('--frontend') ?? null });
   const d = diffSnapshots(base, cur);
-  const kb = loadKhaiBao(flag('--khai-bao') ?? root);
+  const kb = loadKhaiBao(flag('--declaration') ?? root);
   for (const p of missingRecipients(cur, kb)) {
     d.items.push({ muc: 'can-xem', noiDung: `${p.ten} chưa khai "dữ liệu gửi đi" trong khai-bao.json`, canCu: ['ND356.xuyen-bien-gioi.noi-dung-bao-cao'] });
   }
+  const failOn = flag('--fail-on');
+  const blocked = !!failOn && d.items.some((i) => i.muc === failOn || (failOn === 'can-xem' && i.muc === 'can-cap-nhat'));
+  const mode = outputMode(flag('--format'));
   if (json) { console.log(JSON.stringify(d, null, 2)); }
+  else if (mode === 'text') { printDiffText(d, basePath, blocked); }
   else if (!d.items.length) { console.log('✅ vi-pdpl: không có thay đổi về dữ liệu cá nhân hoặc bên nhận dữ liệu so với baseline.'); }
   else {
     console.log('## vi-pdpl — thay đổi liên quan dữ liệu cá nhân\n');
@@ -176,24 +183,44 @@ function cmdDiff() {
     }
     console.log(`\n${DISCLAIMER}`);
   }
-  const failOn = flag('--fail-on');
-  if (failOn && d.items.some((i) => i.muc === failOn || (failOn === 'can-xem' && i.muc === 'can-cap-nhat'))) process.exitCode = 1;
+  if (blocked) process.exitCode = 1;
 }
 
-const loadSnap = (root) => (flag('--snapshot') ? JSON.parse(readFileSync(flag('--snapshot'), 'utf8')) : buildSnapshot(root, { internal: internalOpt(), giaoDien: flag('--giao-dien') ?? null }));
+const DIFF_LABEL = {
+  'can-cap-nhat': () => c.redBold(`${SYM.error} cập nhật hồ sơ`),
+  'can-xem': () => c.yellowBold(`${SYM.warn} cần xem`),
+  'ghi-nhan': () => c.gray(`${SYM.info} ghi nhận`),
+};
+
+/** Kiểu terminal: mỗi thay đổi một khối — nhãn mức, nội dung ngắt dòng, căn cứ rút gọn màu nhạt. */
+function printDiffText(d, basePath, blocked) {
+  const COL = 18;
+  console.log(`${c.bold('vi-pdpl diff')} ${c.gray(`· so với ${basePath}`)}\n`);
+  if (!d.items.length) { console.log(`${c.greenBold(SYM.ok)} Không có thay đổi về dữ liệu cá nhân hay bên nhận dữ liệu.`); return; }
+  const order = { 'can-cap-nhat': 0, 'can-xem': 1, 'ghi-nhan': 2 };
+  for (const it of [...d.items].sort((a, b) => order[a.muc] - order[b.muc])) {
+    console.log(`${pad(DIFF_LABEL[it.muc](), COL)}${wrap(it.noiDung, 78, COL)}`);
+    if (it.canCu.length) console.log(' '.repeat(COL) + paint(c.gray, wrap(citeList(it.canCu), 78, COL)));
+  }
+  const n = (m) => d.items.filter((i) => i.muc === m).length;
+  console.log(`\n${c.bold(n('can-cap-nhat'))} phải đưa vào hồ sơ · ${c.bold(n('can-xem'))} cần xem · ${c.bold(n('ghi-nhan'))} ghi nhận${blocked ? `   ${c.redBold('→ chặn PR (exit 1)')}` : ''}`);
+  if (n('can-cap-nhat')) console.log(paint(c.gray, wrap(`Ghi vào lần cập nhật hồ sơ (${citeShort('ND356.dgtd.cap-nhat')}, Mẫu 03a), rồi chạy \`vi-pdpl snapshot\` trong chính PR này.`, 80)));
+}
+
+const loadSnap = (root) => (flag('--snapshot') ? JSON.parse(readFileSync(flag('--snapshot'), 'utf8')) : buildSnapshot(root, { internal: internalOpt(), giaoDien: flag('--frontend') ?? null }));
 
 function cmdHoSo() {
   const root = positional()[0] ?? '.';
   const snap = loadSnap(root);
-  const khaiBao = loadKhaiBao(flag('--khai-bao') ?? root);
-  const loai = flag('--loai') ?? 'xu-ly';
-  if (flag('--dang') === 'noi-dung') {
-    console.log(buildHoSo(snap, { loai, toChuc: flag('--to-chuc') ?? '', khaiBao }));
+  const khaiBao = loadKhaiBao(flag('--declaration') ?? root);
+  const loai = flag('--type') ?? 'xu-ly';
+  if (flag('--layout') === 'noi-dung') {
+    console.log(buildHoSo(snap, { loai, toChuc: flag('--org') ?? '', khaiBao }));
     return;
   }
-  const kb = khaiBao ?? (flag('--to-chuc') ? { toChuc: { ten: flag('--to-chuc') } } : null);
+  const kb = khaiBao ?? (flag('--org') ? { toChuc: { ten: flag('--org') } } : null);
   console.log(renderMau(loai === 'xuyen-bien-gioi' ? '09' : '10', snap, kb));
-  if (args.includes('--thong-bao-nop')) {
+  if (args.includes('--cover-letter')) {
     // Hồ sơ nộp kèm thư thông báo: Mẫu 02a (xử lý) / 01a (xuyên biên giới), bản cho tổ chức.
     console.log(`\n\n${renderForm(loai === 'xuyen-bien-gioi' ? '01a' : '02a', orgFiller(kb))}`);
   }
@@ -215,10 +242,10 @@ const ISSUE = { loi: '✖', 'canh-bao': '▲' };
 
 function cmdCheckDoc() {
   const file = positional()[0];
-  if (!file) { console.error('Cần đường dẫn hồ sơ: vi-pdpl check-doc <hồ-sơ.docx|.md> [--nguon <thư-mục-mã>]'); process.exitCode = 2; return; }
+  if (!file) { console.error('Cần đường dẫn hồ sơ: vi-pdpl check-doc <hồ-sơ.docx|.md> [--source <thư-mục-mã>]'); process.exitCode = 2; return; }
   const text = readDocument(file);
-  const snap = flag('--nguon') || flag('--snapshot') ? loadSnap(flag('--nguon') ?? '.') : null;
-  const r = checkDoc(text, { loai: flag('--loai'), snap });
+  const snap = flag('--source') || flag('--snapshot') ? loadSnap(flag('--source') ?? '.') : null;
+  const r = checkDoc(text, { loai: flag('--type'), snap });
   if (json) { console.log(JSON.stringify(r, null, 2)); }
   else {
     const ok = r.sections.filter((s) => s.dat).length;
@@ -229,7 +256,7 @@ function cmdCheckDoc() {
       console.log('\n## Vấn đề\n');
       for (const i of r.issues) console.log(`- ${ISSUE[i.muc]} ${i.noiDung}${i.canCu.length ? ` (${i.canCu.map(cite).join('; ')})` : ''}`);
     }
-    if (!snap) console.log('\nThêm `--nguon <thư-mục-mã>` để đối chiếu hồ sơ với mã nguồn (bên nhận, dữ liệu nhạy cảm).');
+    if (!snap) console.log('\nThêm `--source <thư-mục-mã>` để đối chiếu hồ sơ với mã nguồn (bên nhận, dữ liệu nhạy cảm).');
     console.log(`\n${DISCLAIMER} Kiểm "đủ dấu hiệu" chỉ xác nhận có nhắc tới, không đánh giá chất lượng nội dung.`);
   }
   if (r.issues.some((i) => i.muc === 'loi') || r.sections.some((s) => !s.dat)) process.exitCode = 1;
@@ -257,10 +284,39 @@ function cmdThuThap() {
   console.log(`\n${lawFooter()}`);
 }
 
+/** Kiểu terminal cho ai-trace: điểm gọi → dữ liệu cá nhân trên đường gửi → hàm che → kết luận. */
+function printAiTraceText(r, root) {
+  const rel = (f) => f.replace(/\\/g, '/');
+  console.log(`${c.bold('vi-pdpl ai-trace')} ${c.gray(`· ${root}`)}\n`);
+  if (!r.diemGoi.length) { console.log('Không thấy điểm gọi AI (tên miền nhà cung cấp LLM hoặc SDK LLM).'); return; }
+  console.log(c.bold('Điểm gọi AI'));
+  for (const d of r.diemGoi) console.log(`  ${pad(rel(d.file), 30)} ${c.cyan(d.providers.join(', ') || 'SDK')}${d.multimodal ? c.yellow('  + ảnh / tệp') : ''}`);
+  console.log(c.gray(`  lần ngược ${r.tang.length - 1} tầng qua interface → ${r.vung} tệp cần đọc\n`));
+  const byFile = new Map();
+  for (const i of r.dinhDanh) (byFile.get(i.file) ?? byFile.set(i.file, []).get(i.file)).push(i);
+  console.log(c.bold('Dữ liệu cá nhân trên đường gửi'));
+  if (!byFile.size) console.log(c.gray('  không thấy định danh mang dáng dữ liệu cá nhân'));
+  for (const [f, list] of [...byFile].sort((a, b) => b[1].length - a[1].length).slice(0, 8)) {
+    const short = (l) => l.replace(/^Liên lạc \((.+)\)$/, '$1').toLowerCase();
+    const names = list.slice(0, 4).map((i) => `${i.name} ${c.gray(`(${short(i.loai)})`)}`).join(', ');
+    console.log(`  ${pad(`${rel(f)}:${list[0].line}`, 30)} ${names}${list.length > 4 ? c.gray(` +${list.length - 4}`) : ''}`);
+  }
+  console.log(`\n${c.bold('Hàm che dữ liệu')}`);
+  if (!r.hamChe.length) console.log(c.gray('  không có'));
+  const LABEL = { 'ca-nhan': c.green('che dữ liệu cá nhân'), 'bi-mat': c.gray('chỉ che token / mật khẩu'), khac: c.yellow('không rõ che gì') };
+  for (const h of r.hamChe) console.log(`  ${pad(h.name, 30)} ${LABEL[h.loai]}`);
+  console.log('');
+  console.log(r.coCheDuLieuCaNhan
+    ? `${c.yellowBold(SYM.warn)} Có hàm che dữ liệu cá nhân trong vùng — kiểm nó có nằm trên đường gửi đi không.`
+    : `${c.redBold(SYM.error)} Không thấy bước che dữ liệu cá nhân trước khi gửi tới AI.`);
+  console.log(c.gray(`  Dùng nền tảng ở nước ngoài để xử lý dữ liệu thu thập tại Việt Nam: ${citeShort('L91.xuyen-bien-gioi.cac-truong-hop')} điểm c`));
+}
+
 function cmdGoiAi() {
   const root = positional()[0] ?? '.';
-  const r = goiAi(root, { depth: Number(flag('--sau') ?? 3) });
+  const r = goiAi(root, { depth: Number(flag('--depth') ?? 3) });
   if (json) return console.log(JSON.stringify(r, null, 2));
+  if (outputMode(flag('--format')) === 'text') return printAiTraceText(r, root);
   console.log(`# Dữ liệu đi vào lệnh gọi AI — ${root}\n\n${DISCLAIMER} Đây là vùng cần đọc, không phải kết luận "gửi gì".\n`);
   if (!r.diemGoi.length) return console.log('Không thấy điểm gọi AI (tên miền nhà cung cấp LLM hoặc SDK LLM).');
   console.log('## Điểm gọi\n\n| Tệp | Nhà cung cấp | SDK | Gửi ảnh / tệp |\n|---|---|---|---|');
@@ -290,36 +346,60 @@ function parseTime(s) {
 }
 
 function cmdSuCo() {
-  const vaiTro = flag('--vai-tro');
-  if (!vaiTro) { console.error('Cần --vai-tro kiem-soat | kiem-soat-va-xu-ly | xu-ly | ben-thu-ba'); process.exitCode = 2; return; }
-  const khaiBao = loadKhaiBao(flag('--khai-bao') ?? '.');
-  const moTa = { hanhVi: flag('--hanh-vi'), duLieu: flag('--du-lieu'), diaDiem: flag('--dia-diem'), hauQua: flag('--hau-qua'), bienPhap: flag('--bien-phap') };
-  console.log(renderSuCo({ phatHien: parseTime(flag('--phat-hien')), vaiTro, loaiDuLieu: (flag('--loai-du-lieu') ?? '').split(',').filter(Boolean), khaiBao, moTa, now: flag('--bay-gio') ? parseTime(flag('--bay-gio')) : new Date() }));
+  const vaiTro = flag('--role');
+  if (!vaiTro) { console.error('Cần --role controller | joint | processor | third-party'); process.exitCode = 2; return; }
+  const khaiBao = loadKhaiBao(flag('--declaration') ?? '.');
+  const moTa = { hanhVi: flag('--act'), duLieu: flag('--affected'), diaDiem: flag('--where'), hauQua: flag('--impact'), bienPhap: flag('--measures') };
+  console.log(renderSuCo({ phatHien: parseTime(flag('--detected-at')), vaiTro, loaiDuLieu: (flag('--data') ?? '').split(',').filter(Boolean), khaiBao, moTa, now: flag('--now') ? parseTime(flag('--now')) : new Date() }));
 }
 
-const COMMANDS = { scan: cmdScan, inventory: cmdInventory, flows: cmdFlows, law: cmdLaw, explain: cmdExplain, snapshot: cmdSnapshot, diff: cmdDiff, 'ho-so': cmdHoSo, 'khai-bao': cmdKhaiBao, 'check-doc': cmdCheckDoc, 'thu-thap': cmdThuThap, 'goi-ai': cmdGoiAi, 'su-co': cmdSuCo };
+const COMMANDS = {
+  inventory: cmdInventory, collect: cmdThuThap, flows: cmdFlows, 'ai-trace': cmdGoiAi,
+  declare: cmdKhaiBao, dpia: cmdHoSo, 'check-doc': cmdCheckDoc, incident: cmdSuCo,
+  snapshot: cmdSnapshot, diff: cmdDiff, scan: cmdScan, law: cmdLaw, explain: cmdExplain,
+};
+
+/** Trợ giúp: lệnh chuẩn tiếng Anh, bí danh tiếng Việt lấy từ src/cli-names.js. */
+const HELP = [
+  ['Hiểu hệ thống', [
+    ['inventory <dir>', 'bảng, cột chứa dữ liệu cá nhân (C#, SQL, Prisma, TypeORM, JPA, Django, SQLAlchemy)'],
+    ['collect <dir>', 'màn hình thu thập dữ liệu cá nhân, camera, định vị, tải tệp'],
+    ['flows <dir> [--internal congty.vn]', 'dịch vụ bên ngoài nhận dữ liệu, có xuyên biên giới không'],
+    ['ai-trace <dir> [--depth 3]', 'vùng mã đưa dữ liệu vào lệnh gọi AI, có bước che không'],
+  ]],
+  ['Lập hồ sơ', [
+    ['declare <dir>', 'tạo / bổ sung .vi-pdpl/khai-bao.json (phần người khai)'],
+    ['dpia <dir> --type processing|transfer', 'bản nháp Mẫu 10 / Mẫu 09; --cover-letter kèm Mẫu 02a / 01a'],
+    ['check-doc <file> [--source <dir>]', 'rà hồ sơ .docx / .md: thiếu mục, lệch mã nguồn, lỗi thời'],
+  ]],
+  ['Giữ hồ sơ khớp mã', [
+    ['snapshot <dir> [--frontend <dir>]', 'chụp baseline, commit vào repo'],
+    ['diff <dir> [--fail-on update]', 'so với baseline; dùng ở mỗi pull request'],
+  ]],
+  ['Sự cố, tra cứu', [
+    ['incident --role processor --detected-at "08/12/2026 09:30"', 'việc phải làm, hạn 72 giờ, bản nháp Mẫu 08'],
+    ['law [key] | law --search "đồng ý"', 'nguyên văn điều khoản'],
+    ['scan <path…>', 'CCCD, số điện thoại, token lọt vào mã / log'],
+  ]],
+];
+
+function printHelp() {
+  console.log(`${c.bold('vi-pdpl')} — giữ hồ sơ bảo vệ dữ liệu cá nhân khớp với mã nguồn (Luật 91/2025/QH15, NĐ 356/2025, NĐ 330/2026)\n`);
+  for (const [group, rows] of HELP) {
+    console.log(c.bold(group));
+    for (const [usage, desc] of rows) {
+      const name = usage.split(' ')[0];
+      const alias = NAMES[name]?.length ? c.gray(` (${NAMES[name].join(', ')})`) : '';
+      console.log(`  ${c.cyan(usage)}${alias}\n      ${desc}`);
+    }
+    console.log('');
+  }
+  console.log(c.gray('Tên lệnh, cờ, giá trị tiếng Việt cũ vẫn dùng được (vd ho-so, --vai-tro xu-ly). Mọi lệnh có --format text|md|json.'));
+  console.log(c.gray('Công cụ hỗ trợ rà soát, không phải tư vấn pháp lý.'));
+}
+
 if (COMMANDS[cmd]) COMMANDS[cmd]();
 else {
-  console.log(`vi-pdpl — rà soát dữ liệu cá nhân theo pháp luật Việt Nam
-
-  vi-pdpl snapshot <thư-mục> [--out f.json]     chụp baseline (dữ liệu + bên nhận), commit vào repo
-  vi-pdpl diff <thư-mục> [--fail-on can-cap-nhat] so với baseline — chạy ở mỗi PR
-  vi-pdpl ho-so <thư-mục> --loai xu-ly|xuyen-bien-gioi [--to-chuc "Tên"]
-                                                bản nháp báo cáo đánh giá tác động, điền sẵn
-  vi-pdpl khai-bao <thư-mục>                    tạo / bổ sung .vi-pdpl/khai-bao.json (phần người khai)
-  vi-pdpl thu-thap <thư-mục-giao-diện>          ô nhập / camera / định vị / tải tệp thu thập dữ liệu cá nhân
-  vi-pdpl goi-ai <thư-mục> [--sau 3]            vùng mã đưa dữ liệu vào lệnh gọi AI, có bước che không
-  vi-pdpl su-co --vai-tro xu-ly --phat-hien "08/12/2026 09:30" [--loai-du-lieu vi-tri,sinh-trac,tai-chinh]
-                                                việc phải làm + hạn 72 giờ + bản nháp Mẫu 08
-  vi-pdpl ho-so … --thong-bao-nop               kèm thư thông báo gửi hồ sơ (Mẫu 02a / 01a)
-  vi-pdpl check-doc <hồ-sơ.docx|.md> [--nguon <thư-mục>]
-                                                kiểm hồ sơ có sẵn: đủ mục, khớp mã nguồn, lỗi thời
-
-  vi-pdpl inventory <thư-mục> [--format json]   danh mục dữ liệu cá nhân: C# EF Core, SQL, Prisma, TypeORM, JPA, Django, SQLAlchemy
-  vi-pdpl flows <thư-mục> [--noi-bo congty.vn] dịch vụ bên ngoài nhận dữ liệu, có xuyên biên giới không
-  vi-pdpl scan <đường-dẫn…> [--ignore PD04]     tìm CCCD, số điện thoại… trong mã, log
-  vi-pdpl law [mã] | law --tim "đồng ý"         tra nguyên văn điều khoản
-  vi-pdpl explain <mã>
-
-Công cụ hỗ trợ rà soát, không phải tư vấn pháp lý.`);
+  if (cmd && !['help', '--help', '-h'].includes(cmd)) { console.error(`Không có lệnh "${cmd}".\n`); process.exitCode = 2; }
+  printHelp();
 }

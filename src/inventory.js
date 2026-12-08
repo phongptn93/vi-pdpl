@@ -107,7 +107,9 @@ export function moduleOf(file) {
   const k = parts.findIndex((p) => ['k8s', 'deploy', 'docker', 'CICD'].includes(p));
   if (k >= 0) return parts[k + 1] && !/\.\w+$/.test(parts[k + 1]) ? `${parts[k]}/${parts[k + 1]}` : parts[k];
   const e = parts.lastIndexOf('Entities');
-  return e > 0 ? parts[e - 1] : parts[parts.length - 2];
+  if (e > 0) return parts[e - 1];
+  // Không có mốc quen thuộc: lấy hai cấp thư mục ("Api/Ai") — một cấp ("Ai") thường quá chung để hiểu.
+  return parts.slice(-3, -1).filter(Boolean).join('/');
 }
 
 function parseMaps(files) {

@@ -3,7 +3,7 @@
 # vi-pdpl
 
 **Giữ hồ sơ bảo vệ dữ liệu cá nhân khớp với mã nguồn, theo pháp luật Việt Nam.**
-Biết hệ thống lưu dữ liệu cá nhân gì, gửi đi đâu, PR nào làm hồ sơ lỗi thời, và soạn sẵn bản nháp theo đúng biểu mẫu của Nghị định 356/2025/NĐ-CP.
+Biết hệ thống lưu dữ liệu cá nhân gì, gửi đi đâu, pull request nào làm hồ sơ lỗi thời, và soạn sẵn bản nháp theo đúng biểu mẫu của Nghị định 356/2025/NĐ-CP.
 
 ![Node](https://img.shields.io/badge/node-%E2%89%A518.17-339933)
 ![Phụ thuộc](https://img.shields.io/badge/ph%E1%BB%A5%20thu%E1%BB%99c-0-blue)
@@ -12,23 +12,13 @@ Biết hệ thống lưu dữ liệu cá nhân gì, gửi đi đâu, PR nào là
 
 [Bắt đầu](#bắt-đầu) · [Quy trình](#quy-trình-đề-xuất) · [Lệnh](#lệnh) · [CI](#chặn-ở-pull-request) · [Kho luật](#kho-điều-khoản) · [Giới hạn](#giới-hạn)
 
+<br>
+
+<img src="docs/demo.svg" alt="vi-pdpl diff chặn pull request vì có OpenAI và dữ liệu vị trí mới; vi-pdpl ai-trace chỉ ra SupportBot.cs ghép họ tên, số điện thoại vào lệnh gọi AI mà không che" width="800">
+
+<sub>Kết quả chạy thật trên <a href="examples/saas-mau">examples/saas-mau</a> · dựng lại bằng <code>npm run demo</code></sub>
+
 </div>
-
-```text
-$ vi-pdpl diff examples/saas-mau --baseline examples/baseline-goc.json --fail-on can-cap-nhat
-
-| Mức                              | Thay đổi                                                        | Căn cứ                                   |
-|----------------------------------|-----------------------------------------------------------------|------------------------------------------|
-| 🔴 Phải đưa vào lần cập nhật hồ sơ | Thêm bên xử lý / bên thứ ba: OpenAI API (Hoa Kỳ)                | NĐ 356 Điều 20; Luật 91 Điều 20 khoản 1  |
-| 🔴 Phải đưa vào lần cập nhật hồ sơ | Loại dữ liệu nhạy cảm mới (điểm h: vị trí): Device.Latitude, …  | NĐ 356 Điều 4; Điều 19 khoản 3           |
-| ⚪ Ghi nhận                        | Bảng mới chứa dữ liệu cá nhân: Device                           | NĐ 356 Điều 19 khoản 3                   |
-exit 1
-
-$ vi-pdpl goi-ai examples/saas-mau
-| Tệp                   | Định danh                       | Loại                          |
-| Api/Ai/SupportBot.cs  | `FullName`:6, `PhoneNumber`:6   | Họ tên, Liên lạc (điện thoại) |
-Kết luận máy: 🔴 không thấy bước che dữ liệu cá nhân nào trên đường gửi tới AI.
-```
 
 ## Vì sao
 
@@ -49,13 +39,13 @@ vi-pdpl đọc mã nguồn để trả lời những câu hồ sơ hỏi, rồi 
 | Việc | Lệnh | Kết quả |
 |---|---|---|
 | **Lập danh mục dữ liệu** | `inventory` | Bảng, cột chứa dữ liệu cá nhân; mức cơ bản / nhạy cảm gắn đúng khoản của NĐ 356 Điều 3 và điểm của Điều 4; độ tin cậy từng dòng |
-| **Tìm chỗ thu thập** | `thu-thap` | Màn hình nào có ô nhập dữ liệu cá nhân, chỗ nào mở camera, lấy vị trí, cho tải tệp lên |
+| **Tìm chỗ thu thập** | `collect` | Màn hình nào có ô nhập dữ liệu cá nhân, chỗ nào mở camera, lấy vị trí, cho tải tệp lên |
 | **Tìm luồng ra ngoài** | `flows` | Dịch vụ bên ngoài được gọi (41 nhà cung cấp: AI, nhắn tin, lưu trữ, giám sát), nơi xử lý, có phải chuyển xuyên biên giới không |
-| **Khoanh vùng dữ liệu gửi AI** | `goi-ai` | Điểm gọi AI, lần ngược qua interface tới chỗ ghép dữ liệu, định danh mang dáng dữ liệu cá nhân, hàm che dữ liệu thật ra che gì |
-| **Soạn hồ sơ** | `khai-bao` → `ho-so` | Bản nháp theo **đúng bố cục Mẫu 10 / Mẫu 09**, nhãn nguyên văn Công báo; tự tích ô loại dữ liệu kèm cột làm bằng chứng; thư gửi hồ sơ Mẫu 02a / 01a |
-| **Chặn ở PR** | `snapshot` → `diff` | Báo khi có bên xử lý mới ở nước ngoài, loại dữ liệu nhạy cảm mới, điểm thu thập nhạy cảm mới; nhận ra bảng đổi tên |
+| **Khoanh vùng dữ liệu gửi AI** | `ai-trace` | Điểm gọi AI, lần ngược qua interface tới chỗ ghép dữ liệu, định danh mang dáng dữ liệu cá nhân, hàm che dữ liệu thật ra che gì |
+| **Soạn hồ sơ** | `declare` → `dpia` | Bản nháp theo **đúng bố cục Mẫu 10 / Mẫu 09**, nhãn nguyên văn Công báo; tự tích ô loại dữ liệu kèm cột làm bằng chứng; thư gửi hồ sơ Mẫu 02a / 01a |
+| **Chặn ở pull request** | `snapshot` → `diff` | Báo khi có bên xử lý mới ở nước ngoài, loại dữ liệu nhạy cảm mới, điểm thu thập nhạy cảm mới; nhận ra bảng đổi tên |
 | **Rà hồ sơ có sẵn** | `check-doc` | Đọc .docx / .md: thiếu nội dung nào của Điều 18 / 19, lệch mã nguồn chỗ nào, còn dẫn Nghị định 13 không, quá 6 tháng chưa cập nhật không |
-| **Xử lý sự cố** | `su-co` | Việc phải làm theo vai trò và loại dữ liệu, đếm ngược 72 giờ, nội dung bắt buộc, bản nháp Mẫu 08 |
+| **Xử lý sự cố** | `incident` | Việc phải làm theo vai trò và loại dữ liệu, đếm ngược 72 giờ, nội dung bắt buộc, bản nháp Mẫu 08 |
 | **Tra luật** | `law` | Nguyên văn điều khoản, nguồn, ngày đối chiếu |
 
 ## Bắt đầu
@@ -69,55 +59,69 @@ Cần Node ≥ 18.17. Không cài gói nào khác.
 /plugin install vi-pdpl@vi-pdpl
 ```
 
-Dùng bản trên máy: `/plugin marketplace add E:\đường-dẫn\vi-pdpl`.
-
 Sau đó hỏi bằng lời: *"hệ thống mình lưu dữ liệu cá nhân gì"*, *"gọi OpenAI có phải làm hồ sơ không"*, *"PR này có gì phải khai không"*, *"bị lộ dữ liệu lúc 9 giờ sáng nay, phải làm gì"*. Skill chọn lệnh, chạy, đọc lại kết quả và chỉ trích dẫn qua kho luật.
 
 ### CLI
 
 ```bash
 npx github:phongptn93/vi-pdpl inventory ./src
-# hoặc
+# hoặc cài toàn cục
 npm install -g github:phongptn93/vi-pdpl
-vi-pdpl law --tim "xuyên biên giới"
+vi-pdpl law --search "xuyên biên giới"
 ```
 
 Chạy thử trên dự án mẫu đi kèm:
 
 ```bash
-node bin/vi-pdpl.js inventory examples/saas-mau
-node bin/vi-pdpl.js thu-thap examples/saas-mau/web
-node bin/vi-pdpl.js goi-ai examples/saas-mau
-node bin/vi-pdpl.js diff examples/saas-mau --baseline examples/baseline-goc.json
+vi-pdpl inventory examples/saas-mau
+vi-pdpl collect   examples/saas-mau/web
+vi-pdpl ai-trace  examples/saas-mau
+vi-pdpl diff      examples/saas-mau --baseline examples/baseline-goc.json
 ```
 
 ## Quy trình đề xuất
 
-1. **Lập danh mục.** `inventory <backend>`, `thu-thap <frontend>`, `flows <backend>`. Đọc lại các dòng tin cậy trung bình / thấp.
-2. **Khai phần mã nguồn không biết.** `khai-bao <backend>` tạo `.vi-pdpl/khai-bao.json`: tên tổ chức, người phụ trách, mục đích, cơ sở xử lý, thời hạn lưu, dữ liệu gửi cho từng bên nhận. Chạy lại không ghi đè phần đã điền.
-3. **Soạn hồ sơ.** `ho-so <backend> --giao-dien <frontend> --loai xu-ly --thong-bao-nop` cho Mẫu 10 + 02a; `--loai xuyen-bien-gioi` cho Mẫu 09 + 01a. Người phụ trách hoàn thiện các ô `[CẦN BỔ SUNG]`, rồi `check-doc` bản cuối.
-4. **Chốt baseline.** `snapshot <backend> --giao-dien <frontend>`, commit `.vi-pdpl/baseline.json`.
-5. **Chặn ở PR.** `diff --fail-on can-cap-nhat` trong pipeline. PR có thay đổi phải khai thì đỏ; ghi vào sổ thay đổi của hồ sơ, chạy lại `snapshot` trong chính PR đó.
+1. **Lập danh mục.** `inventory <backend>`, `collect <frontend>`, `flows <backend>`. Đọc lại các dòng tin cậy trung bình / thấp.
+2. **Khai phần mã nguồn không biết.** `declare <backend>` tạo `.vi-pdpl/khai-bao.json`: tên tổ chức, người phụ trách, mục đích, cơ sở xử lý, thời hạn lưu, dữ liệu gửi cho từng bên nhận. Chạy lại không ghi đè phần đã điền.
+3. **Soạn hồ sơ.** `dpia <backend> --frontend <frontend> --type processing --cover-letter` cho Mẫu 10 + 02a; `--type transfer` cho Mẫu 09 + 01a. Người phụ trách hoàn thiện các ô `[CẦN BỔ SUNG]`, rồi chạy `check-doc` trên bản cuối.
+4. **Chốt baseline.** `snapshot <backend> --frontend <frontend>`, commit `.vi-pdpl/baseline.json`.
+5. **Chặn ở pull request.** `diff --fail-on update` trong pipeline. Pull request có thay đổi phải khai thì đỏ; ghi vào sổ thay đổi của hồ sơ, chạy lại `snapshot` trong chính pull request đó.
 6. **Mỗi 6 tháng** (NĐ 356 Điều 20): `diff` với baseline của lần nộp trước để có danh sách thay đổi cho Mẫu 03a.
 
 ## Lệnh
 
-| Lệnh | Tùy chọn chính |
-|---|---|
-| `inventory <thư-mục>` | `--format json` |
-| `thu-thap <thư-mục-giao-diện>` | `--format json` |
-| `flows <thư-mục>` | `--noi-bo congty.vn,cty.com.vn` (tên miền nội bộ, không tính là bên ngoài) |
-| `goi-ai <thư-mục>` | `--sau 3` (số tầng lần ngược) |
-| `khai-bao <thư-mục>` | `--out f.json`, `--snapshot f.json` |
-| `ho-so <thư-mục>` | `--loai xu-ly\|xuyen-bien-gioi`, `--giao-dien <thư-mục>`, `--khai-bao f.json`, `--thong-bao-nop`, `--dang noi-dung` (in theo điểm luật thay cho bố cục mẫu) |
-| `snapshot <thư-mục>` | `--giao-dien <thư-mục>`, `--noi-bo …`, `--out f.json` |
-| `diff <thư-mục>` | `--baseline f.json`, `--current f.json`, `--fail-on can-cap-nhat\|can-xem`, `--khai-bao f.json` |
-| `check-doc <hồ-sơ.docx\|.md>` | `--nguon <thư-mục>` hoặc `--snapshot f.json` (đối chiếu với mã nguồn), `--loai` |
-| `su-co` | `--vai-tro kiem-soat\|kiem-soat-va-xu-ly\|xu-ly\|ben-thu-ba`, `--phat-hien "dd/mm/yyyy hh:mm"`, `--loai-du-lieu vi-tri,sinh-trac,tai-chinh`, `--hanh-vi`, `--du-lieu`, `--hau-qua`, `--bien-phap`, `--khai-bao` |
-| `scan <đường-dẫn…>` | `--ignore PD04,0900000000` (CCCD, số điện thoại, token lọt vào mã / log; giá trị luôn bị che) |
-| `law [mã]` | `--tim "<từ khóa>"` |
+| Lệnh | Bí danh | Tùy chọn chính |
+|---|---|---|
+| `inventory <dir>` | `danh-muc` | `--format text\|md\|json` |
+| `collect <dir>` | `thu-thap` | |
+| `flows <dir>` | `luong` | `--internal congty.vn,cty.com.vn` (tên miền nội bộ, không tính là bên ngoài) |
+| `ai-trace <dir>` | `goi-ai` | `--depth 3` (số tầng lần ngược) |
+| `declare <dir>` | `khai-bao` | `--out f.json`, `--snapshot f.json` |
+| `dpia <dir>` | `ho-so` | `--type processing\|transfer`, `--frontend <dir>`, `--declaration f.json`, `--cover-letter`, `--layout form\|articles` |
+| `check-doc <file>` | `kiem-ho-so` | `--source <dir>` hoặc `--snapshot f.json` (đối chiếu với mã nguồn), `--type` |
+| `snapshot <dir>` | `chup` | `--frontend <dir>`, `--internal …`, `--out f.json` |
+| `diff <dir>` | `so-sanh` | `--baseline f.json`, `--current f.json`, `--fail-on update\|review`, `--declaration f.json` |
+| `incident` | `su-co` | `--role controller\|joint\|processor\|third-party`, `--detected-at "dd/mm/yyyy hh:mm"`, `--data location,biometric,financial`, `--act`, `--affected`, `--impact`, `--measures`, `--declaration` |
+| `scan <path…>` | `quet` | `--ignore PD04,0900000000` |
+| `law [key]` | `luat` | `--search "<từ khóa>"` |
+| `explain <rule>` | `giai-thich` | Giải thích một quy tắc của `scan` (vd `PD01`) |
 
-Mọi lệnh có `--format json` khi cần xử lý tiếp. Mã thoát 1 để dùng trong CI: `diff` khi có thay đổi đạt mức `--fail-on`, `check-doc` khi hồ sơ thiếu mục hoặc lệch mã nguồn, `scan` khi có lỗi.
+**Kiểu in.** Chạy trực tiếp trên terminal: gọn, có màu. Chuyển hướng ra tệp hay chạy trong CI: Markdown, dán được vào bình luận pull request. Chọn tay bằng `--format text|md|json`. Tắt màu: `NO_COLOR=1`.
+
+**Mã thoát** để dùng trong CI: `diff` trả 1 khi có thay đổi đạt mức `--fail-on`; `check-doc` khi hồ sơ thiếu mục hoặc lệch mã nguồn; `scan` khi có lỗi.
+
+### Quy ước đặt tên
+
+Tên lệnh, cờ và giá trị **chuẩn là tiếng Anh**: theo thói quen CLI (git, npm), dễ đọc trong script CI, và khớp thuật ngữ quốc tế trùng nghĩa với luật Việt Nam (đánh giá tác động = DPIA; bên kiểm soát / bên xử lý = controller / processor). Tên tiếng Việt không dấu vẫn chạy như **bí danh**: `vi-pdpl ho-so . --loai xu-ly` cho đúng kết quả của `vi-pdpl dpia . --type processing`.
+
+| Giá trị chuẩn | Bí danh | Nghĩa |
+|---|---|---|
+| `--type processing` · `transfer` | `xu-ly` · `xuyen-bien-gioi` | Hồ sơ xử lý (Mẫu 10) · chuyển xuyên biên giới (Mẫu 09) |
+| `--role controller` · `joint` · `processor` · `third-party` | `kiem-soat` · `kiem-soat-va-xu-ly` · `xu-ly` · `ben-thu-ba` | Vai trò theo Luật 91 Điều 2 |
+| `--data location` · `biometric` · `financial` | `vi-tri` · `sinh-trac` · `tai-chinh` | Loại dữ liệu có nghĩa vụ riêng khi có sự cố |
+| `--fail-on update` · `review` | `can-cap-nhat` · `can-xem` | Mức chặn pull request |
+
+Nội dung in ra, hồ sơ, tên tệp `.vi-pdpl/khai-bao.json` và các khóa JSON giữ tiếng Việt: người đọc và cơ quan nhận hồ sơ dùng tiếng Việt, và đổi khóa sẽ làm hỏng baseline đã commit. Bảng tên nằm ở một nơi duy nhất, [`src/cli-names.js`](src/cli-names.js), có test chặn trùng tên và chặn README lệch với CLI.
 
 ## Chặn ở pull request
 
@@ -128,10 +132,10 @@ Mọi lệnh có `--format json` khi cần xử lý tiếp. Mã thoát 1 để d
 ```yaml
 - uses: actions/setup-node@v4
   with: { node-version: 20 }
-- run: npx --yes github:phongptn93/vi-pdpl diff . --giao-dien web --noi-bo congty.vn --fail-on can-cap-nhat
+- run: npx --yes github:phongptn93/vi-pdpl diff . --frontend web --internal congty.vn --fail-on update
 ```
 
-Mức `can-cap-nhat` gồm: bên xử lý / bên thứ ba mới ở nước ngoài hoặc tùy vùng, loại dữ liệu nhạy cảm mới. Trường hợp phải cập nhật trong 10 ngày (NĐ 356 Điều 20 khoản 2) là thay đổi về tổ chức, ngành nghề; mã nguồn không thấy được nên công cụ không báo.
+Mức `update` gồm: bên xử lý / bên thứ ba mới ở nước ngoài hoặc tùy vùng, loại dữ liệu nhạy cảm mới. Trường hợp phải cập nhật trong 10 ngày (NĐ 356 Điều 20 khoản 2) là thay đổi về tổ chức, ngành nghề; mã nguồn không thấy được nên công cụ không báo.
 
 ## Tệp vi-pdpl ghi vào repo của bạn
 
@@ -181,7 +185,7 @@ Bộ phân loại dựa trên tên cột, tên trường và mô tả trong mã.
 ## Giới hạn
 
 - **Không kết luận "đã tuân thủ".** Tuân thủ còn phụ thuộc hợp đồng, quy trình, việc xin đồng ý trên thực tế và hồ sơ đã nộp. Công cụ chỉ nói "chưa thấy", "cần xác nhận".
-- **Không biết dữ liệu lúc chạy.** `goi-ai` khoanh vùng mã cần đọc; người dùng gõ gì vào chat, tải ảnh gì lên thì chỉ log thật mới cho biết.
+- **Không biết dữ liệu lúc chạy.** `ai-trace` khoanh vùng mã cần đọc; người dùng gõ gì vào chat, tải ảnh gì lên thì chỉ log thật mới cho biết.
 - **Mọi phân loại là gợi ý theo tên.** Cột `CustomerName` của doanh nghiệp không phải họ tên cá nhân; người phụ trách xác nhận từng dòng.
 - **Nơi xử lý của nhà cung cấp** lấy theo công bố chung; dịch vụ "tùy vùng" (Azure, GCP, AWS) phải ghi vùng thực tế.
 - Kho luật dừng ở ngày đối chiếu ghi trong từng mục. Văn bản sửa đổi sau đó chưa có.
@@ -193,19 +197,22 @@ vi-pdpl là công cụ hỗ trợ rà soát kỹ thuật, **không phải tư v�
 ## Phát triển
 
 ```bash
-npm test          # 51 test, node:test, không phụ thuộc
+npm test          # node:test, không phụ thuộc
+npm run demo      # dựng lại docs/demo.svg từ kết quả chạy thật
 ```
 
 | Thư mục | Nội dung |
 |---|---|
 | `src/law/` | Kho điều khoản và biểu mẫu (JSON), `index.js` nạp và tra cứu |
+| `src/cli-names.js` | Tên lệnh, cờ, giá trị chuẩn và bí danh |
 | `src/inventory.js`, `src/orm.js` | Bộ phân loại cột (nguồn duy nhất) và các bộ đọc mô hình dữ liệu |
 | `src/providers.js` | Danh mục nhà cung cấp dịch vụ bên ngoài |
 | `src/mau.js`, `src/forms.js` | In Mẫu 09 / 10 và các mẫu dạng phẳng |
+| `src/term.js` | Kiểu in cho terminal |
 | `skills/vi-pdpl/SKILL.md` | Hướng dẫn cho agent |
-| `docs/PHAN-TICH.md` | Phân tích, quyết định thiết kế, lộ trình |
+| `docs/PHAN-TICH.md` | Thiết kế, quyết định, rủi ro |
 
-Thêm nhà cung cấp hoặc quy tắc phân loại: sửa đúng tệp nguồn duy nhất, thêm test cho cả ca đúng lẫn ca dễ báo nhầm. Thêm điều khoản: chép nguyên văn từ Công báo, điền `nguon`, `doiChieu`, `kiemTra`; không điền số điều theo trí nhớ. Quy ước cho agent ở [AGENTS.md](AGENTS.md).
+Thêm nhà cung cấp hoặc quy tắc phân loại: sửa đúng tệp nguồn duy nhất, thêm test cho cả ca đúng lẫn ca dễ báo nhầm. Thêm lệnh hay cờ: khai tên chuẩn tiếng Anh và bí danh tiếng Việt trong `src/cli-names.js`. Thêm điều khoản: chép nguyên văn từ Công báo, điền `nguon`, `doiChieu`, `kiemTra`; không điền số điều theo trí nhớ. Quy ước cho agent ở [AGENTS.md](AGENTS.md).
 
 ## Giấy phép
 
