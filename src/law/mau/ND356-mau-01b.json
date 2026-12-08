@@ -1,0 +1,104 @@
+{
+  "mau": "Mẫu số 01b",
+  "tenTrongDanhMuc": "Mẫu số 01b — Thông báo gửi hồ sơ đánh giá tác động chuyển dữ liệu cá nhân xuyên biên giới đối với cá nhân",
+  "tieuDe": "THÔNG BÁO GỬI HỒ SƠ ĐÁNH GIÁ TÁC ĐỘNG CHUYỂN DỮ LIỆU CÁ NHÂN XUYÊN BIÊN GIỚI",
+  "tieuDeDong": [
+    "THÔNG BÁO",
+    "GỬI HỒ SƠ ĐÁNH GIÁ TÁC ĐỘNG CHUYỂN DỮ LIỆU CÁ NHÂN XUYÊN BIÊN GIỚI"
+  ],
+  "nguon": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/1/17/356signed-1768638052103952849513.pdf (Công báo số 18, trang 43)",
+  "doiChieu": "2026-12-08",
+  "dauVanBan": {
+    "benTrai": [],
+    "quocHieu": "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM",
+    "tieuNgu": "Độc lập - Tự do - Hạnh phúc",
+    "diaDanhNgay": "….., ngày … tháng … năm …",
+    "kinhGui": "Kính gửi: Cơ quan chuyên trách bảo vệ dữ liệu cá nhân, Bộ Công an.",
+    "loiMoDau": "Thực hiện quy định về bảo vệ dữ liệu cá nhân, Tôi xin gửi Cơ quan chuyên trách bảo vệ dữ liệu cá nhân, Bộ Công an Hồ sơ đánh giá tác động chuyển dữ liệu cá nhân xuyên biên giới, như sau:"
+  },
+  "phan": [
+    {
+      "ma": "",
+      "tieuDe": "",
+      "muc": [
+        {
+          "so": "1.",
+          "tieuDe": "Thông tin về người nộp hồ sơ",
+          "truong": [
+            {
+              "dauDong": "-",
+              "nhan": "Tên cá nhân:",
+              "kieu": "text"
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Địa chỉ:",
+              "kieu": "text",
+              "con": [
+                {
+                  "nhan": "Số CMTND/Thẻ căn cước công dân/Hộ chiếu",
+                  "kieu": "text"
+                },
+                {
+                  "nhan": "cấp ngày……../……../………. tại",
+                  "kieu": "text"
+                }
+              ]
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Số điện thoại:",
+              "kieu": "text"
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Email:",
+              "kieu": "text"
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Đơn vị công tác (nếu có):",
+              "kieu": "text"
+            }
+          ]
+        },
+        {
+          "so": "2.",
+          "tieuDe": "Hồ sơ đánh giá tác động chuyển dữ liệu cá nhân xuyên biên giới",
+          "huongDan": "(bao gồm các hồ sơ theo mẫu, tài liệu, văn bản, hình ảnh kèm theo)",
+          "truong": [
+            {
+              "so": "a)",
+              "nhan": "",
+              "kieu": "text"
+            },
+            {
+              "so": "b)",
+              "nhan": "",
+              "kieu": "text"
+            }
+          ]
+        },
+        {
+          "so": "3.",
+          "tieuDe": "Cam kết",
+          "truong": [
+            {
+              "kieu": "doan",
+              "nhan": "Tôi xin cam kết chịu trách nhiệm về tính chính xác và tính hợp pháp của nội dung thay đổi cùng các tài liệu kèm theo và cam kết thực hiện đúng các quy định của pháp luật."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ma": "KY",
+      "tieuDe": "",
+      "kieu": "ky",
+      "chucDanh": "NGƯỜI NỘP HỒ SƠ",
+      "huongDan": "(Ký, ghi rõ họ tên)"
+    }
+  ],
+  "chuThich": [],
+  "ghiChuTrich": "Bản gốc: dòng \"Số CMTND/Thẻ căn cước công dân/Hộ chiếu…\" và \"cấp ngày… tại…\" không có gạch đầu dòng, in liền dưới \"- Địa chỉ:\" — giữ là trường con của \"Địa chỉ:\". Mẫu cho cá nhân, không có góc trái (tên tổ chức, số văn bản), không có \"Nơi nhận\", không có chú thích. Cam kết giữ nguyên như bản gốc (\"của nội dung thay đổi\" — chữ giống Mẫu 03b dù mẫu này là gửi hồ sơ, không phải thay đổi)."
+}

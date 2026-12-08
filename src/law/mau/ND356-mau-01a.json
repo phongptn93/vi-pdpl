@@ -1,0 +1,156 @@
+{
+  "mau": "Mẫu số 01a",
+  "tenTrongDanhMuc": "Mẫu số 01a — Thông báo gửi hồ sơ đánh giá tác động chuyển dữ liệu cá nhân xuyên biên giới đối với tổ chức",
+  "tieuDe": "THÔNG BÁO GỬI HỒ SƠ ĐÁNH GIÁ TÁC ĐỘNG CHUYỂN DỮ LIỆU CÁ NHÂN XUYÊN BIÊN GIỚI",
+  "tieuDeDong": [
+    "THÔNG BÁO",
+    "GỬI HỒ SƠ ĐÁNH GIÁ TÁC ĐỘNG CHUYỂN DỮ LIỆU CÁ NHÂN XUYÊN BIÊN GIỚI"
+  ],
+  "nguon": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/1/17/356signed-1768638052103952849513.pdf (Công báo số 18, trang 41–42)",
+  "doiChieu": "2026-12-08",
+  "dauVanBan": {
+    "benTrai": [
+      "TÊN TỔ CHỨC",
+      "Số:......"
+    ],
+    "quocHieu": "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM",
+    "tieuNgu": "Độc lập - Tự do - Hạnh phúc",
+    "diaDanhNgay": "….., ngày … tháng … năm …",
+    "kinhGui": "Kính gửi: Cơ quan chuyên trách bảo vệ dữ liệu cá nhân, Bộ Công an.",
+    "loiMoDau": "Thực hiện quy định về bảo vệ dữ liệu cá nhân, ……………… xin gửi Cơ quan chuyên trách bảo vệ dữ liệu cá nhân, Bộ Công an Hồ sơ đánh giá tác động chuyển dữ liệu cá nhân xuyên biên giới, như sau:",
+    "loiMoDauChuThich": "1"
+  },
+  "phan": [
+    {
+      "ma": "",
+      "tieuDe": "",
+      "muc": [
+        {
+          "so": "1.",
+          "tieuDe": "Thông tin về tổ chức, doanh nghiệp",
+          "truong": [
+            {
+              "dauDong": "-",
+              "nhan": "Tên giao dịch tiếng Việt - Tên viết tắt tiếng Việt:",
+              "kieu": "text"
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Tên giao dịch tiếng Anh - Tên viết tắt tiếng Anh:",
+              "kieu": "text"
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Địa chỉ trụ sở chính:",
+              "kieu": "text"
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Địa chỉ trụ sở giao dịch:",
+              "kieu": "text"
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Quyết định thành lập/Giấy chứng nhận đăng ký doanh nghiệp/Giấy chứng nhận đăng ký kinh doanh/Giấy chứng nhận đầu tư số: ….. do …. cấp ngày … tháng … năm … tại …",
+              "kieu": "text"
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Mã số thuế:",
+              "kieu": "text"
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Điện thoại:",
+              "kieu": "text",
+              "dong": [
+                [
+                  "Điện thoại:",
+                  "Website:"
+                ]
+              ]
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Bộ phận, nhân sự bảo vệ dữ liệu cá nhân hoặc tổ chức, cá nhân cung cấp dịch vụ bảo vệ dữ liệu cá nhân của bên chuyển dữ liệu cá nhân:",
+              "kieu": "text",
+              "con": [
+                {
+                  "nhan": "Họ và tên:",
+                  "kieu": "text"
+                },
+                {
+                  "nhan": "Chức vụ:",
+                  "kieu": "text"
+                },
+                {
+                  "nhan": "Số điện thoại liên lạc (cố định và di động):",
+                  "kieu": "text"
+                },
+                {
+                  "nhan": "Email:",
+                  "kieu": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "so": "2.",
+          "tieuDe": "Hồ sơ đánh giá tác động chuyển dữ liệu cá nhân xuyên biên giới",
+          "huongDan": "(bao gồm các hồ sơ theo mẫu, tài liệu, văn bản, hình ảnh kèm theo)",
+          "truong": [
+            {
+              "so": "a)",
+              "nhan": "",
+              "kieu": "text"
+            },
+            {
+              "so": "b)",
+              "nhan": "",
+              "kieu": "text"
+            }
+          ]
+        },
+        {
+          "so": "3.",
+          "tieuDe": "Cam kết",
+          "truong": [
+            {
+              "kieu": "doan",
+              "nhan": "……………… xin cam kết chịu trách nhiệm về tính chính xác và tính hợp pháp của Hồ sơ đánh giá tác động chuyển dữ liệu cá nhân xuyên biên giới cùng các tài liệu kèm theo và cam kết thực hiện đúng các quy định của pháp luật.",
+              "chuThich": "2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ma": "KY",
+      "tieuDe": "",
+      "kieu": "ky",
+      "noiNhan": {
+        "tieuDe": "Nơi nhận:",
+        "dong": [
+          "- Như trên;",
+          "…"
+        ]
+      },
+      "chucDanh": "TM. TỔ CHỨC, DOANH NGHIỆP",
+      "huongDan": "(Ký, ghi rõ họ tên, đóng dấu)"
+    }
+  ],
+  "chuThich": [
+    {
+      "so": "1",
+      "trang": 41,
+      "noiDung": "Tên tổ chức, doanh nghiệp."
+    },
+    {
+      "so": "2",
+      "trang": 42,
+      "noiDung": "Tên tổ chức, doanh nghiệp."
+    }
+  ],
+  "ghiChuTrich": "Số chú thích (1, 2) đánh liên tục trong toàn Phụ lục của Công báo; trang 41 và 42 mỗi trang một chú thích, cùng nội dung \"Tên tổ chức, doanh nghiệp.\". Dòng \"Họ và tên / Chức vụ / Số điện thoại liên lạc / Email\" in không gạch đầu dòng, liền dưới dòng \"Bộ phận, nhân sự bảo vệ dữ liệu cá nhân…\" — giữ là trường con. Dòng \"Điện thoại: … Website: …\" in chung một dòng."
+}

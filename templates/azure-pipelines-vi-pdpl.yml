@@ -1,0 +1,37 @@
+# vi-pdpl — chặn PR thay đổi dữ liệu cá nhân / bên nhận dữ liệu mà chưa ghi vào hồ sơ đánh giá tác động.
+#
+# Cách dùng:
+#   1. Chạy một lần ở máy: `node <vi-pdpl>/bin/vi-pdpl.js snapshot . --noi-bo congty.vn` ⇒ commit `.vi-pdpl/baseline.json`.
+#   2. Thêm job dưới đây vào pipeline kiểm PR (hoặc `template:` tệp này).
+#   3. PR có thay đổi mức "Phải đưa vào lần cập nhật hồ sơ" ⇒ job đỏ. Người phụ trách ghi vào sổ thay đổi của hồ sơ,
+#      rồi chạy lại `snapshot` và commit baseline mới trong chính PR đó ⇒ job xanh.
+
+parameters:
+  - name: viPdplRepo        # URL git của vi-pdpl
+    type: string
+  - name: internalDomains   # tên miền nội bộ, ngăn cách bằng dấu phẩy
+    type: string
+    default: ''
+
+jobs:
+  - job: vi_pdpl_diff
+    displayName: Dữ liệu cá nhân — so với baseline
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+      - checkout: self
+      - task: NodeTool@0
+        inputs:
+          versionSpec: '20.x'
+      - bash: git clone --depth 1 "${{ parameters.viPdplRepo }}" "$(Agent.TempDirectory)/vi-pdpl"
+        displayName: Lấy vi-pdpl
+      - bash: |
+          set -o pipefail
+          node "$(Agent.TempDirectory)/vi-pdpl/bin/vi-pdpl.js" diff "$(Build.SourcesDirectory)" \
+            --noi-bo "${{ parameters.internalDomains }}" --fail-on can-cap-nhat | tee "$(Build.ArtifactStagingDirectory)/vi-pdpl-diff.md"
+        displayName: vi-pdpl diff
+      - task: PublishBuildArtifacts@1
+        condition: always()
+        inputs:
+          PathtoPublish: $(Build.ArtifactStagingDirectory)/vi-pdpl-diff.md
+          ArtifactName: vi-pdpl

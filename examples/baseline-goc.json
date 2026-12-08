@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "tool": "vi-pdpl",
+  "inventory": [
+    {
+      "module": "Api",
+      "table": "Employee",
+      "column": "BirthDate",
+      "loai": "Ngày sinh",
+      "muc": "co-ban"
+    },
+    {
+      "module": "Api",
+      "table": "Employee",
+      "column": "CreatedBy",
+      "loai": "Người thao tác (tên đăng nhập)",
+      "muc": "co-ban",
+      "audit": true
+    },
+    {
+      "module": "Api",
+      "table": "Employee",
+      "column": "Email",
+      "loai": "Liên lạc (email)",
+      "muc": "co-ban"
+    },
+    {
+      "module": "Api",
+      "table": "Employee",
+      "column": "FullName",
+      "loai": "Họ tên",
+      "muc": "co-ban"
+    },
+    {
+      "module": "Api",
+      "table": "Employee",
+      "column": "PhoneNumber",
+      "loai": "Liên lạc (điện thoại)",
+      "muc": "co-ban"
+    }
+  ],
+  "providers": []
+}

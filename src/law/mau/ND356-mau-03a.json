@@ -1,0 +1,89 @@
+{
+  "mau": "Mẫu số 03a",
+  "tieuDe": "THÔNG BÁO THAY ĐỔI NỘI DUNG HỒ SƠ ……",
+  "tieuDeDong": ["THÔNG BÁO", "THAY ĐỔI NỘI DUNG HỒ SƠ ……"],
+  "tieuDeChuThich": "3",
+  "nguon": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/1/17/356signed-1768638052103952849513.pdf (Công báo số 18, trang 47–48)",
+  "doiChieu": "2026-12-08",
+  "dauVanBan": {
+    "benTrai": ["TÊN TỔ CHỨC", "Số:…."],
+    "quocHieu": "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM",
+    "tieuNgu": "Độc lập - Tự do - Hạnh phúc",
+    "diaDanhNgay": "….., ngày … tháng … năm ….",
+    "kinhGui": "Kính gửi: Cơ quan chuyên trách bảo vệ dữ liệu cá nhân, Bộ Công an.",
+    "loiMoDau": "Thực hiện quy định về bảo vệ dữ liệu cá nhân, ……………… xin gửi Cơ quan chuyên trách bảo vệ dữ liệu cá nhân, Bộ Công an Hồ sơ đánh giá tác động xử lý dữ liệu cá nhân, như sau:",
+    "loiMoDauChuThich": "4"
+  },
+  "phan": [
+    {
+      "ma": "",
+      "tieuDe": "",
+      "muc": [
+        {
+          "so": "1.",
+          "tieuDe": "Thông tin về tổ chức, doanh nghiệp",
+          "truong": [
+            { "dauDong": "-", "nhan": "Tên tổ chức, doanh nghiệp:", "kieu": "text" },
+            { "dauDong": "-", "nhan": "Địa chỉ trụ sở chính:", "kieu": "text" },
+            { "dauDong": "-", "nhan": "Địa chỉ trụ sở giao dịch:", "kieu": "text" },
+            { "dauDong": "-", "nhan": "Quyết định thành lập/Giấy chứng nhận đăng ký doanh nghiệp/Giấy chứng nhận đăng ký kinh doanh/Giấy chứng nhận đầu tư số: ….. do …. cấp ngày … tháng … năm … tại …", "kieu": "text" },
+            { "dauDong": "-", "nhan": "Mã số thuế:", "kieu": "text" },
+            { "dauDong": "-", "nhan": "Điện thoại:", "kieu": "text", "dong": [["Điện thoại:", "Website"]] },
+            {
+              "dauDong": "-",
+              "nhan": "Nhân sự chịu trách nhiệm bảo vệ dữ liệu cá nhân:",
+              "kieu": "text",
+              "con": [
+                { "nhan": "Họ và tên:", "kieu": "text" },
+                { "nhan": "Chức danh:", "kieu": "text" },
+                { "nhan": "Số điện thoại liên lạc (cố định và di động):", "kieu": "text" },
+                { "nhan": "Email:", "kieu": "text" }
+              ]
+            }
+          ]
+        },
+        {
+          "so": "2.",
+          "tieuDe": "Mô tả tóm tắt thay đổi nội dung hồ sơ",
+          "truong": [
+            { "dauDong": "-", "nhan": "Nội dung thay đổi:", "kieu": "text" },
+            { "dauDong": "-", "nhan": "Lý do thay đổi:", "kieu": "text" }
+          ]
+        },
+        {
+          "so": "3.",
+          "tieuDe": "Tài liệu kèm theo",
+          "truong": [
+            { "so": "a)", "nhan": "", "kieu": "text" },
+            { "so": "b)", "nhan": "", "kieu": "text" }
+          ]
+        },
+        {
+          "so": "4.",
+          "tieuDe": "Cam kết",
+          "truong": [
+            {
+              "kieu": "doan",
+              "nhan": "……………… xin cam kết chịu trách nhiệm về tính chính xác và tính hợp pháp của nội dung thay đổi cùng các tài liệu kèm theo và cam kết thực hiện đúng các quy định của pháp luật.",
+              "chuThich": "3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ma": "KY",
+      "tieuDe": "",
+      "kieu": "ky",
+      "noiNhan": { "tieuDe": "Nơi nhận:", "dong": ["- Như trên;", "…"] },
+      "chucDanh": "TM. TỔ CHỨC, DOANH NGHIỆP",
+      "huongDan": "(Ký, ghi rõ họ tên, đóng dấu)"
+    }
+  ],
+  "chuThich": [
+    { "so": "3", "trang": 47, "noiDung": "Tên hồ sơ: Hồ sơ đánh giá tác động xử lý dữ liệu cá nhân hoặc Hồ sơ đánh giá tác động chuyển dữ liệu cá nhân ra nước ngoài." },
+    { "so": "4", "trang": 47, "noiDung": "Tên tổ chức, doanh nghiệp." },
+    { "so": "3", "trang": 48, "noiDung": "Tên tổ chức, doanh nghiệp." }
+  ],
+  "ghiChuTrich": "Số chú thích (3, 4) đánh liên tục trong toàn Phụ lục của Công báo. Trang 48 bản gốc in lại số chú thích 3 (nội dung \"Tên tổ chức, doanh nghiệp.\") cho chỗ trống ở mục 4. Cam kết — giữ nguyên như bản gốc."
+}

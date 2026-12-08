@@ -1,0 +1,41 @@
+MIT License
+
+Copyright (c) 2026 Phong Pham
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+Ghi chú về văn bản pháp luật / Note on legal texts
+
+Các tệp trong src/law/ chứa nguyên văn trích từ Công báo nước Cộng hòa xã hội
+chủ nghĩa Việt Nam: Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, Nghị định số
+356/2025/NĐ-CP, Nghị định số 330/2026/NĐ-CP và các biểu mẫu kèm theo. Văn bản
+quy phạm pháp luật không thuộc đối tượng bảo hộ quyền tác giả theo Luật Sở hữu
+trí tuệ; Giấy phép MIT ở trên áp dụng cho cách tổ chức, cấu trúc dữ liệu và mã
+nguồn của dự án, không áp dụng cho bản thân nội dung văn bản pháp luật. Nguồn và
+ngày đối chiếu của từng mục ghi trong trường "nguon" và "doiChieu".
+
+Files under src/law/ contain verbatim excerpts of Vietnamese legal instruments
+published in the Official Gazette (Công báo). Legal normative documents are not
+subject to copyright protection under Vietnam's Law on Intellectual Property.
+The MIT License above covers this project's code, data structure and
+compilation, not the text of the legal instruments themselves.
+
+Phần mềm này là công cụ hỗ trợ rà soát kỹ thuật, không phải tư vấn pháp lý.
+This software is a technical review aid and does not constitute legal advice.

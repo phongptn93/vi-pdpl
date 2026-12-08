@@ -1,0 +1,219 @@
+{
+  "mau": "Mẫu số 08",
+  "tenTrongDanhMuc": "Mẫu số 08 — Thông báo vi phạm quy định về bảo vệ dữ liệu cá nhân",
+  "tieuDe": "THÔNG BÁO VI PHẠM QUY ĐỊNH BẢO VỆ DỮ LIỆU CÁ NHÂN",
+  "tieuDeDong": [
+    "THÔNG BÁO",
+    "VI PHẠM QUY ĐỊNH BẢO VỆ DỮ LIỆU CÁ NHÂN"
+  ],
+  "nguon": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/1/17/356signed-1768638052103952849513.pdf (Công báo số 18, trang 56–57)",
+  "doiChieu": "2026-12-08",
+  "dauVanBan": {
+    "benTrai": [
+      "TÊN TỔ CHỨC",
+      "Số:....."
+    ],
+    "quocHieu": "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM",
+    "tieuNgu": "Độc lập - Tự do - Hạnh phúc",
+    "diaDanhNgay": "….., ngày … tháng … năm …",
+    "kinhGui": "Kính gửi: Cơ quan chuyên trách bảo vệ dữ liệu cá nhân, Bộ Công an.",
+    "loiMoDau": "Thực hiện quy định về bảo vệ dữ liệu cá nhân, ……………… xin gửi Cơ quan chuyên trách bảo vệ dữ liệu cá nhân, Bộ Công an thông báo vi phạm quy định bảo vệ dữ liệu cá nhân, như sau:",
+    "loiMoDauChuThich": "8"
+  },
+  "phan": [
+    {
+      "ma": "",
+      "tieuDe": "",
+      "muc": [
+        {
+          "so": "1.",
+          "tieuDe": "Thông tin về tổ chức, doanh nghiệp",
+          "truong": [
+            {
+              "dauDong": "-",
+              "nhan": "Tên tổ chức, doanh nghiệp:",
+              "kieu": "text"
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Địa chỉ trụ sở chính:",
+              "kieu": "text"
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Địa chỉ trụ sở giao dịch:",
+              "kieu": "text"
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Quyết định thành lập/Giấy chứng nhận đăng ký doanh nghiệp/Giấy chứng nhận đăng ký kinh doanh/Giấy chứng nhận đầu tư số: ….. do …. cấp ngày … tháng … năm … tại …",
+              "kieu": "text"
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Mã số thuế:",
+              "kieu": "text"
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Điện thoại:",
+              "kieu": "text",
+              "dong": [
+                [
+                  "Điện thoại:",
+                  "Website:"
+                ]
+              ]
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Nhân sự chịu trách nhiệm bảo vệ dữ liệu cá nhân:",
+              "kieu": "text",
+              "con": [
+                {
+                  "nhan": "Họ và tên:",
+                  "kieu": "text"
+                },
+                {
+                  "nhan": "Chức danh:",
+                  "kieu": "text"
+                },
+                {
+                  "nhan": "Số điện thoại liên lạc:",
+                  "kieu": "text"
+                },
+                {
+                  "nhan": "Email:",
+                  "kieu": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "so": "2.",
+          "tieuDe": "Mô tả hành vi vi phạm quy định bảo vệ dữ liệu cá nhân",
+          "truong": [
+            {
+              "dauDong": "-",
+              "nhan": "Thời gian:",
+              "kieu": "text"
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Địa điểm:",
+              "kieu": "text"
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Hành vi:",
+              "kieu": "text"
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Tổ chức, cá nhân liên quan:",
+              "kieu": "text"
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Các loại dữ liệu cá nhân và số lượng dữ liệu liên quan:",
+              "kieu": "text"
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Nhân sự chịu trách nhiệm bảo vệ dữ liệu cá nhân:",
+              "kieu": "text",
+              "con": [
+                {
+                  "nhan": "Họ và tên:",
+                  "kieu": "text"
+                },
+                {
+                  "nhan": "Chức danh:",
+                  "kieu": "text"
+                },
+                {
+                  "nhan": "Số điện thoại liên lạc:",
+                  "kieu": "text"
+                },
+                {
+                  "nhan": "Email:",
+                  "kieu": "text"
+                }
+              ]
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Hậu quả xảy ra:",
+              "kieu": "text"
+            },
+            {
+              "dauDong": "-",
+              "nhan": "Biện pháp áp dụng:",
+              "kieu": "text"
+            }
+          ]
+        },
+        {
+          "so": "3.",
+          "tieuDe": "Tài liệu kèm theo",
+          "truong": [
+            {
+              "so": "a)",
+              "nhan": "",
+              "kieu": "text"
+            },
+            {
+              "so": "b)",
+              "nhan": "",
+              "kieu": "text"
+            }
+          ]
+        },
+        {
+          "so": "4.",
+          "tieuDe": "Cam kết",
+          "truong": [
+            {
+              "kieu": "doan",
+              "nhan": "……………… xin cam kết chịu trách nhiệm về tính chính xác và tính hợp pháp của thông báo cùng các tài liệu kèm theo và cam kết tuân thủ các quy định của pháp luật.",
+              "chuThich": "2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ma": "KY",
+      "tieuDe": "",
+      "kieu": "ky",
+      "noiNhan": {
+        "tieuDe": "Nơi nhận:",
+        "dong": [
+          "- Như trên;",
+          "…"
+        ]
+      },
+      "chucDanh": "TM. TỔ CHỨC, DOANH NGHIỆP",
+      "huongDan": "(Ký, ghi rõ họ tên, đóng dấu)"
+    }
+  ],
+  "chuThich": [
+    {
+      "so": "8",
+      "trang": 56,
+      "noiDung": "Tên tổ chức, doanh nghiệp"
+    },
+    {
+      "so": "2",
+      "trang": 57,
+      "noiDung": "Tên tổ chức, doanh nghiệp."
+    }
+  ],
+  "ghiChuTrich": [
+    "Đã kiểm bằng ảnh trang 56–57. Chú thích trang 56 số \"8\" (\"Tên tổ chức, doanh nghiệp\" — không có dấu chấm cuối); chú thích trang 57 số \"2\" (\"Tên tổ chức, doanh nghiệp.\") — giữ nguyên số và chữ của bản gốc.",
+    "Tên mẫu trong Danh mục: \"Thông báo vi phạm quy định về bảo vệ dữ liệu cá nhân\"; tiêu đề in trên mẫu: \"VI PHẠM QUY ĐỊNH BẢO VỆ DỮ LIỆU CÁ NHÂN\" (không có chữ \"về\") — giữ nguyên cả hai.",
+    "Mục 2 lặp lại khối \"Nhân sự chịu trách nhiệm bảo vệ dữ liệu cá nhân\" (đã có ở mục 1) — giữ nguyên như bản gốc. Mọi ô ở mục 2 in một dòng chấm điền (\"text\"); nội dung theo khoản 1 Điều 28 Nghị định 356/2025/NĐ-CP.",
+    "Dòng \"Họ và tên / Chức danh / Số điện thoại liên lạc / Email\" in không gạch đầu dòng, liền dưới \"- Nhân sự chịu trách nhiệm…\" — giữ là trường con."
+  ]
+}

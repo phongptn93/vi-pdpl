@@ -1,0 +1,69 @@
+---
+name: vi-pdpl
+description: Rà soát dữ liệu cá nhân theo pháp luật Việt Nam — Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15, Nghị định 356/2025/NĐ-CP, Nghị định 330/2026/NĐ-CP. Lập danh mục dữ liệu cá nhân từ entity / schema (cột nào cơ bản, cột nào nhạy cảm theo NĐ 356 Điều 4), vẽ luồng dữ liệu ra dịch vụ bên ngoài và chỉ ra luồng nào là chuyển dữ liệu xuyên biên giới (LLM, nhắn tin, lưu trữ đám mây), tra nguyên văn điều khoản có nguồn Công báo. Dùng khi người dùng nói "danh mục dữ liệu cá nhân", "data inventory", "dữ liệu nào là nhạy cảm", "có chuyển dữ liệu ra nước ngoài không", "gọi OpenAI / Claude có vi phạm không", "hồ sơ đánh giá tác động", "PDPL", "luật bảo vệ dữ liệu cá nhân", "nghị định 13 / 356 / 330", "rà dữ liệu cá nhân trong code". Không đưa ra kết luận pháp lý.
+allowed-tools: Read, Bash, Grep, Glob
+---
+
+# vi-pdpl — rà soát dữ liệu cá nhân
+
+## 0. Nguyên tắc không đổi
+
+1. **Không tư vấn pháp lý.** Báo "chưa thấy", "cần xác nhận", không bao giờ kết luận "đã tuân thủ" hay "vi phạm".
+2. **Chỉ trích dẫn qua kho.** Số điều, nguyên văn chỉ lấy từ `vi-pdpl law <mã>` hoặc `law --tim "<từ>"`. Không có trong kho ⇒ nói "chưa có trong kho", **không** điền số điều theo trí nhớ. Mục có `kiemTra: chep-tay-tu-anh-scan` (NĐ 330) ⇒ ghi kèm "chưa soát lại với bản gốc".
+3. **Không làm rò dữ liệu.** Không in nguyên giá trị CCCD, số điện thoại… tìm được.
+4. Người dùng nhắc "Nghị định 13/2023" ⇒ nói ngắn: hết hiệu lực từ 01/01/2026 (`law L91.chuyen-tiep.ho-so-nd13`), thay bằng Luật 91 + NĐ 356.
+
+CLI: `node <gốc>/bin/vi-pdpl.js` (gốc = hai cấp trên thư mục skill). Node ≥ 18, không cài gói.
+
+## 1. Chọn việc
+
+| Người dùng hỏi | Lệnh |
+|---|---|
+| Hệ thống lưu dữ liệu cá nhân gì, cột nào nhạy cảm, lập danh mục dữ liệu | `inventory <thư-mục-backend>` |
+| Có gửi dữ liệu ra nước ngoài không, dùng AI / Zalo / cloud có sao không | `flows <thư-mục> --noi-bo <tên-miền-công-ty>` |
+| Có lộ CCCD, số điện thoại, token trong code / log không | `scan <đường-dẫn>` |
+| Luật nói gì về X | `law --tim "X"` rồi `law <mã>` |
+| **Soạn / cập nhật hồ sơ đánh giá tác động** | `khai-bao <thư-mục>` (tạo tệp khai báo) → hỏi người dùng các ô trống → `ho-so <thư-mục> --loai xu-ly\|xuyen-bien-gioi` |
+| PR / nhánh này có thay đổi gì phải khai trong hồ sơ không; thiết lập kiểm tự động | `snapshot` (một lần, commit baseline) rồi `diff --fail-on can-cap-nhat`; mẫu CI: `templates/azure-pipelines-vi-pdpl.yml` |
+| Rà một hồ sơ đã có (docx / md) | `check-doc <tệp> --nguon <thư-mục-mã>` |
+| Màn hình nào thu thập dữ liệu cá nhân, có dùng camera / định vị / tải tệp không | `thu-thap <thư-mục-giao-diện>` |
+| Dữ liệu gì đi vào lệnh gọi AI, có che trước khi gửi không | `goi-ai <thư-mục>` rồi ĐỌC các tệp nó liệt kê |
+| Có sự cố lộ / mất dữ liệu, phải làm gì, hạn bao giờ | `su-co --vai-tro <vai-trò> --phat-hien "dd/mm/yyyy hh:mm" [--loai-du-lieu …]` |
+
+**khai-bao**: `.vi-pdpl/khai-bao.json` giữ phần mã nguồn không biết. Chạy lại không ghi đè phần đã điền, chỉ thêm khoá mới (vd bên nhận mới). **Không** tự điền mục đích, cơ sở pháp lý, thời hạn lưu, người phụ trách, mã số thuế, các câu Có/Không (chuyển giao có thu phí, sàn dữ liệu, kinh doanh dịch vụ xử lý) — hỏi người dùng. `benNhan.<id>.duLieuGuiDi` có thể điền từ việc đọc mã (adapter, tool, kênh), ghi rõ "theo mã nguồn ngày … — cần xác nhận".
+
+**ho-so**: mặc định in theo bố cục **Mẫu 10** (xử lý) / **Mẫu 09** (xuyên biên giới), nhãn và hướng dẫn nguyên văn Công báo. Ô 3.1 / 3.2 tích ☑ theo tên cột, kèm bằng chứng — đọc lại các ô tích từ cột tin cậy `trung-binh` (vd CustomerName của doanh nghiệp không phải họ tên cá nhân). Email, IP, mã nhân viên rơi vào ô "Các thông tin khác…" vì Điều 3 không có ô riêng. Hai ô in lặp ở 3.2 Mẫu 10 là lỗi bản gốc, không đếm trùng.
+
+**check-doc**: chấm "có nhắc tới", không chấm chất lượng. Bỏ qua tiêu đề chép nguyên văn luật và dòng gợi ý `[CẦN BỔ SUNG]` (không thì bản nháp rỗng vẫn đạt). Đọc được .docx, .md, .txt, .html; PDF phải chuyển sang chữ trước.
+
+**diff**: mức `can-cap-nhat` = bên xử lý / bên thứ ba mới ở nước ngoài hoặc tuỳ vùng, hoặc loại dữ liệu nhạy cảm mới (NĐ 356 Điều 20 khoản 1: cập nhật định kỳ 06 tháng). **Không** nói "phải cập nhật trong 10 ngày": trường hợp 10 ngày (khoản 2) là thay đổi tổ chức / ngành nghề, mã nguồn không thấy được. Bảng đổi tên được nhận ra (tên gần giống + cột trùng ≥ 50%) và chỉ ghi nhận.
+
+Thêm `--format json` khi cần xử lý tiếp. Báo cáo Markdown dài ⇒ ghi ra tệp, chỉ đưa phần tóm tắt vào câu trả lời.
+
+## 2. Sau khi chạy — tự đọc, không chép nguyên báo cáo
+
+**inventory**: bộ phân loại theo tên cột + mô tả XML, có độ tin cậy `cao / trung-binh / thap`.
+- Mở entity của các dòng `nhay-cam` và `thap` để xác nhận (vd Latitude của thiết bị: có gắn với một người không?).
+- UserAgent (điểm l) chỉ là gợi ý: cả **bảng nhật ký hoạt động** mới là "dữ liệu theo dõi hành vi" — nêu bảng, để người dùng quyết.
+- Tóm tắt: số bảng / cột theo mức; bảng dữ liệu nhạy cảm theo điểm NĐ 356 Điều 4 khoản 1 kèm yêu cầu khoản 2.
+
+**flows**: chỉ là tên miền có trong mã/cấu hình, **không** chứng minh dữ liệu cá nhân thật sự đi qua.
+- Với mỗi dịch vụ `🌏 Có`: mở tệp tham chiếu, xác định dữ liệu gì được gửi (nội dung chat? tên người? chỉ số máy?). Có dữ liệu cá nhân ⇒ thuộc Luật 91 Điều 20 khoản 1 (nêu đúng điểm b hoặc c).
+- `❓ Tuỳ vùng`: hỏi vùng triển khai thực tế, không đoán.
+- Xem trường hợp miễn (`law L91.xuyen-bien-gioi.mien`, `law ND356.xuyen-bien-gioi.mien-dgtd`) trước khi kết luận cần hồ sơ.
+- Dòng có dấu `#` / `//` (cấu hình bị tắt) ⇒ nói rõ là đang tắt.
+
+## 3. Trình bày
+
+1. Một câu tóm tắt điều quan trọng nhất.
+2. Bảng ngắn (≤ 10 dòng) các việc cần xác nhận, mỗi dòng kèm căn cứ (`Luật 91/2025/QH15, Điều 20, khoản 1`).
+3. Đường dẫn tệp báo cáo đầy đủ.
+4. Một dòng trạng thái kho (CLI in sẵn ở cuối).
+
+**goi-ai**: chỉ khoanh vùng (điểm gọi → lần ngược qua interface → định danh dáng cá nhân, hàm che). Phải mở các tệp được liệt kê, xác định dữ liệu thật sự ghép vào request, rồi ghi vào `khai-bao.json` `benNhan.<id>.duLieuGuiDi` kèm "theo mã nguồn ngày … — cần xác nhận". Hàm che chỉ tính là che dữ liệu cá nhân khi thân hàm có bằng chứng (điện thoại, email, CCCD…); tên "Scrub / Mask" chưa đủ. Dữ liệu người dùng gõ / tải lên lúc chạy thì mã không cho biết — nói rõ.
+
+**su-co**: hỏi vai trò trước nếu chưa rõ — với SaaS, nhà cung cấp phần mềm thường là **bên xử lý**: chỉ phải báo **kịp thời** cho bên kiểm soát (khách hàng), không có đồng hồ 72 giờ riêng; bên kiểm soát mới báo cơ quan chuyên trách ≤ 72 giờ. Vị trí / sinh trắc: thêm báo chủ thể ≤ 72 giờ (NĐ 356 Điều 29). Tài chính, ngân hàng, tín dụng: NĐ 356 Điều 8 khoản 3. Việc vi phạm có "có thể gây tổn hại…" không là phán đoán của người phụ trách — không tự quyết.
+
+## 4. Chưa có
+
+Kết luận "đã tuân thủ" (cố ý không làm). Biết chắc nội dung gửi tới từng dịch vụ lúc chạy (cần log thật). Người dùng hỏi tới ⇒ nói rõ giới hạn, không tự soạn kết luận pháp lý.

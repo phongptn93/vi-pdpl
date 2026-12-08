@@ -1,0 +1,707 @@
+{
+  "mau": "Mẫu 09",
+  "tenTrongDanhMuc": "Mẫu số 09 — Báo cáo đánh giá tác động chuyển dữ liệu cá nhân xuyên biên giới",
+  "tieuDe": "HỒ SƠ ĐÁNH GIÁ TÁC ĐỘNG CHUYỂN DỮ LIỆU CÁ NHÂN XUYÊN BIÊN GIỚI",
+  "tieuDeDong": [
+    "HỒ SƠ ĐÁNH GIÁ TÁC ĐỘNG",
+    "CHUYỂN DỮ LIỆU CÁ NHÂN XUYÊN BIÊN GIỚI"
+  ],
+  "nguon": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/1/17/356signed-1768638052103952849513.pdf (Công báo số 18, trang 58–65)",
+  "doiChieu": "2026-12-08",
+  "phan": [
+    {
+      "ma": "A",
+      "tieuDe": "PHẦN A. HỒ SƠ ĐÁNH GIÁ TÁC ĐỘNG CHUYỂN DỮ LIỆU CÁ NHÂN XUYÊN BIÊN GIỚI CỦA BÊN CHUYỂN",
+      "muc": [
+        {
+          "so": "I",
+          "tieuDe": "THÔNG TIN CƠ BẢN CỦA BÊN CHUYỂN",
+          "truong": [
+            {
+              "so": "1",
+              "nhan": "Tên tổ chức/cá nhân (tiếng Việt):",
+              "kieu": "text",
+              "nghieng": [
+                "tiếng Việt"
+              ]
+            },
+            {
+              "so": "1a",
+              "nhan": "Tên tổ chức/cá nhân (nước ngoài):",
+              "kieu": "text",
+              "nghieng": [
+                "nước ngoài"
+              ]
+            },
+            {
+              "so": "1b",
+              "nhan": "Tên tổ chức/cá nhân (viết tắt):",
+              "kieu": "text",
+              "nghieng": [
+                "viết tắt"
+              ]
+            },
+            {
+              "so": "1c",
+              "nhan": "Mã số thuế:",
+              "kieu": "text"
+            },
+            {
+              "so": "2",
+              "nhan": "Địa chỉ (trụ sở chính):",
+              "kieu": "text",
+              "nghieng": [
+                "trụ sở chính"
+              ]
+            },
+            {
+              "so": "3",
+              "nhan": "Điện thoại:",
+              "kieu": "text"
+            },
+            {
+              "so": "4",
+              "nhan": "Lĩnh vực kinh doanh có xử lý dữ liệu cá nhân (kèm theo mã ngành đăng ký kinh doanh tương ứng):",
+              "kieu": "text",
+              "nghieng": [
+                "(kèm theo mã ngành đăng ký kinh doanh tương ứng)"
+              ]
+            },
+            {
+              "so": "5",
+              "nhan": "Số lượng chi nhánh, văn phòng đại diện:",
+              "kieu": "text"
+            },
+            {
+              "so": "6",
+              "nhan": "Email:",
+              "kieu": "text"
+            },
+            {
+              "so": "7",
+              "nhan": "Webstie:",
+              "kieu": "text",
+              "ghiChu": "Nguyên văn bản gốc (lỗi chính tả \"Webstie\")."
+            },
+            {
+              "so": "8",
+              "nhan": "Bộ phận/Nhân sự bảo vệ dữ liệu cá nhân của tổ chức, cá nhân",
+              "kieu": "nhom",
+              "dam": true,
+              "con": [
+                {
+                  "so": "8.1",
+                  "nhan": "Tổ chức cung cấp dịch vụ bảo vệ dữ liệu cá nhân",
+                  "kieu": "text",
+                  "dam": true,
+                  "huongDan": "(nếu có, kèm theo hợp đồng sử dụng dịch vụ):",
+                  "dong": [
+                    [
+                      "Tên tổ chức:",
+                      "Mã số thuế:"
+                    ],
+                    [
+                      "Người đại diện theo pháp luật:"
+                    ],
+                    [
+                      "Địa chỉ:",
+                      "Điện thoại:"
+                    ],
+                    [
+                      "Email:",
+                      "Website:"
+                    ]
+                  ]
+                },
+                {
+                  "so": "8.2",
+                  "nhan": "Cá nhân cung cấp dịch vụ bảo vệ dữ liệu cá nhân",
+                  "kieu": "bang",
+                  "dam": true,
+                  "huongDan": "(nếu có, kèm theo hợp đồng sử dụng dịch vụ):",
+                  "cot": [
+                    "TT",
+                    "Họ và tên",
+                    "Đơn vị công tác",
+                    "Số điện thoại",
+                    "Email"
+                  ]
+                },
+                {
+                  "so": "8.3",
+                  "nhan": "Bộ phận/ nhân sự bảo vệ dữ liệu cá nhân nội bộ của tổ chức",
+                  "kieu": "text",
+                  "dam": true,
+                  "huongDan": "(kèm theo bản sao quyết định hoặc văn bản thể hiện việc chỉ định, phân công và giấy tờ chứng minh đáp ứng điều kiện tại Nghị định số 356/2025/NĐ-CP ngày 31 tháng 12 năm 2025 của Chính phủ quy định chi tiết một số điều và biện pháp thi hành Luật Bảo vệ dữ liệu cá nhân)",
+                  "dong": [
+                    [
+                      "Tên Bộ phận:"
+                    ],
+                    [
+                      "Điện thoại Bộ phận:",
+                      "Email Bộ phận:"
+                    ],
+                    [
+                      "Tên người đứng đầu Bộ phận/ Tên nhân sự:",
+                      "Chức vụ:"
+                    ],
+                    [
+                      "Điện thoại di động:",
+                      "Email cá nhân:"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "so": "II",
+          "tieuDe": "HOẠT ĐỘNG CHUYỂN DỮ LIỆU CÁ NHÂN XUYÊN BIÊN GIỚI",
+          "truong": [
+            {
+              "so": "1",
+              "nhan": "",
+              "kieu": "nhom",
+              "con": [
+                {
+                  "so": "1.1.",
+                  "nhan": "Chuyển giao dữ liệu cá nhân thu thập, lưu trữ tại Việt Nam đến hệ thống máy chủ đặt ngoài lãnh thổ nước Cộng hòa xã hội chủ nghĩa Việt Nam",
+                  "kieu": "tich",
+                  "dam": true,
+                  "chiTiet": [
+                    "Tên đối tượng chủ thể dữ liệu cá nhân:",
+                    "Số lượng:"
+                  ],
+                  "huongDan": "(Ghi rõ các loại, nhóm đối tượng chủ thể dữ liệu cá nhân như khách hàng, người lao động, ứng viên… kèm theo số lượng tính đến thời điểm nộp hồ sơ)"
+                },
+                {
+                  "so": "1.2.",
+                  "nhan": "Lưu trữ, xử lý dữ liệu cá nhân trên dịch vụ điện toán đám mây của nhà cung cấp dịch vụ ở nước ngoài",
+                  "kieu": "tich",
+                  "dam": true,
+                  "chiTiet": [
+                    "Tên đối tượng chủ thể dữ liệu cá nhân:",
+                    "Số lượng:"
+                  ],
+                  "dongTiep": "…."
+                },
+                {
+                  "so": "1.3.",
+                  "nhan": "Thu thập dữ liệu cá nhân của cá nhân sử dụng dịch vụ tại Việt Nam và chuyển đến nền tảng ở ngoài lãnh thổ nước Cộng hòa xã hội chủ nghĩa Việt Nam để tiếp tục xử lý",
+                  "kieu": "tich",
+                  "dam": true,
+                  "chiTiet": [
+                    "Tên đối tượng chủ thể dữ liệu cá nhân:",
+                    "Số lượng:"
+                  ],
+                  "dongTiep": "…."
+                },
+                {
+                  "so": "1.4.",
+                  "nhan": "Chuyển dữ liệu cá nhân xuyên biên giới thông qua đối tác, đại lý trung gian tại Việt Nam",
+                  "kieu": "tich",
+                  "dam": true,
+                  "chiTiet": [
+                    "Tên đối tượng chủ thể dữ liệu cá nhân:",
+                    "Số lượng:"
+                  ],
+                  "dongTiep": "…."
+                },
+                {
+                  "so": "1.5.",
+                  "nhan": "Trường hợp khác (nêu cụ thể)",
+                  "kieu": "tich",
+                  "dam": true,
+                  "chiTiet": [
+                    "Tên đối tượng chủ thể dữ liệu cá nhân:",
+                    "Số lượng:"
+                  ],
+                  "dongTiep": "….."
+                }
+              ]
+            },
+            {
+              "so": "2",
+              "nhan": "Luồng chuyển dữ liệu cá nhân xuyên biên giới",
+              "kieu": "doan",
+              "dam": true,
+              "huongDan": "(nêu rõ đối tượng chủ thể, mục đích chuyển, có chuyển dữ liệu cá nhân nhạy cảm hay không và hoạt động xử lý sau khi chuyển tương ứng; mô hình hóa sơ đồ quy trình và hệ thống chuyển dữ liệu cá nhân xuyên biên giới)"
+            },
+            {
+              "so": "3",
+              "nhan": "Loại dữ liệu cá nhân được xử lý",
+              "kieu": "nhom",
+              "dam": true,
+              "con": [
+                {
+                  "nhan": "Tổng số loại dữ liệu cá nhân cơ bản:",
+                  "kieu": "text"
+                },
+                {
+                  "nhan": "Tổng số loại dữ liệu cá nhân nhạy cảm:",
+                  "kieu": "text"
+                },
+                {
+                  "so": "3.1.",
+                  "nhan": "Dữ liệu cá nhân cơ bản",
+                  "kieu": "danh-sach-tich",
+                  "dam": true,
+                  "huongDan": "(căn cứ Điều 3 Nghị định số 356/2025/NĐ-CP ngày 31 tháng 12 năm 2025 của Chính phủ quy định chi tiết một số điều và biện pháp thi hành Luật Bảo vệ dữ liệu cá nhân; tích √ vào loại dữ liệu cá nhân quy định)",
+                  "luaChon": [
+                    "Họ, chữ đệm và tên khai sinh",
+                    "Địa chỉ liên hệ",
+                    "Tên gọi khác (nếu có)",
+                    "Quốc tịch",
+                    "Ngày, tháng, năm sinh",
+                    "Hình ảnh của cá nhân",
+                    "Ngày, tháng, năm chết hoặc mất tích",
+                    "Số điện thoại",
+                    "Giới tính",
+                    "Số định danh cá nhân",
+                    "Nơi sinh",
+                    "Số hộ chiếu",
+                    "Nơi đăng ký khai sinh",
+                    "Số giấy phép lái xe",
+                    "Nơi đăng ký thường trú",
+                    "Số biển số xe",
+                    "Nơi đăng ký tạm trú",
+                    "Tình trạng hôn nhân",
+                    "Nơi ở hiện tại",
+                    "Thông tin về mối quan hệ gia đình (cha mẹ, con, vợ chồng)",
+                    "Quê quán",
+                    "Thông tin về tài khoản số của cá nhân",
+                    "Các thông tin khác gắn liền với một con người cụ thể hoặc giúp xác định một con người cụ thể không thuộc các mục trên"
+                  ],
+                  "boCuc": {
+                    "soCot": 2,
+                    "thuTu": "theo-hang",
+                    "oTich": "ô trống bên trái mỗi lựa chọn"
+                  }
+                },
+                {
+                  "so": "3.2.",
+                  "nhan": "Dữ liệu cá nhân nhạy cảm",
+                  "kieu": "danh-sach-tich",
+                  "dam": true,
+                  "huongDan": "(căn cứ khoản 1 Điều 4 Nghị định số 356/2025/NĐ-CP ngày 31 tháng 12 năm 2025 của Chính phủ quy định chi tiết một số điều và biện pháp thi hành Luật Bảo vệ dữ liệu cá nhân; tích √ vào loại dữ liệu cá nhân quy định)",
+                  "luaChon": [
+                    "Dữ liệu tiết lộ nguồn gốc chủng tộc, nguồn gốc dân tộc",
+                    "Vị trí của cá nhân được xác định qua dịch vụ định vị",
+                    "Quan điểm chính trị",
+                    "Thông tin tên đăng nhập và mật khẩu truy cập tài khoản định danh điện tử của cá nhân",
+                    "Quan điểm tôn giáo, tín ngưỡng",
+                    "Hình ảnh thẻ căn cước, thẻ căn cước công dân, chứng minh nhân dân",
+                    "Thông tin về đời sống riêng tư, bí mật cá nhân, bí mật gia đình",
+                    "Tên đăng nhập, mật khẩu truy cập của tài khoản ngân hàng",
+                    "Tình trạng sức khỏe",
+                    "Thông tin thẻ ngân hàng, dữ liệu về lịch sử giao dịch của tài khoản ngân hàng",
+                    "Dữ liệu sinh trắc học, đặc điểm di truyền",
+                    "Thông tin tài chính, tín dụng và các thông tin về hoạt động, lịch sử giao dịch tài chính, chứng khoán, bảo hiểm của khách hàng tại các tổ chức tín dụng, chi nhánh ngân hàng nước ngoài, tổ chức cung ứng dịch vụ trung gian thanh toán, chứng khoán, bảo hiểm, các tổ chức được phép khác",
+                    "Dữ liệu tiết lộ đời sống tình dục, xu hướng tình dục của cá nhân",
+                    "Dữ liệu theo dõi hành vi, hoạt động sử dụng dịch vụ viễn thông, mạng xã hội, dịch vụ truyền thông trực tuyến và các dịch vụ khác trên không gian mạng",
+                    "Dữ liệu về tội phạm, vi phạm pháp luật được thu thập, lưu trữ bởi các cơ quan thực thi pháp luật",
+                    "Dữ liệu cá nhân khác được pháp luật quy định cần giữ bí mật hoặc cần có biện pháp bảo mật chặt chẽ"
+                  ],
+                  "boCuc": {
+                    "soCot": 2,
+                    "thuTu": "theo-hang",
+                    "oTich": "ô trống bên trái mỗi lựa chọn"
+                  }
+                }
+              ]
+            },
+            {
+              "so": "4",
+              "nhan": "Nội dung quy định về việc lưu trữ dữ liệu cá nhân",
+              "kieu": "doan",
+              "dam": true,
+              "huongDan": "(kèm theo văn bản thể hiện chính sách, quy định lưu trữ dữ liệu cá nhân)"
+            },
+            {
+              "so": "5",
+              "nhan": "Nội dung quy định về việc xóa, hủy dữ liệu cá nhân",
+              "kieu": "doan",
+              "dam": true,
+              "huongDan": "(kèm theo văn bản thể hiện chính sách, quy định xóa, hủy dữ liệu cá nhân)"
+            },
+            {
+              "so": "6",
+              "nhan": "Chuyển giao dữ liệu cá nhân",
+              "kieu": "danh-sach-tich",
+              "dam": true,
+              "huongDan": "(theo quy định tại Điều 17 Luật Bảo vệ dữ liệu cá nhân)",
+              "luaChon": [
+                "Có",
+                "Không:"
+              ],
+              "chonMot": true,
+              "boCuc": "ngang",
+              "nguyenVanDong": "Có ☐ / Không: ☐",
+              "con": [
+                {
+                  "nhan": "Chuyển giao dữ liệu cá nhân có thu phí:",
+                  "kieu": "danh-sach-tich",
+                  "luaChon": [
+                    "Có",
+                    "Không:"
+                  ],
+                  "chonMot": true,
+                  "boCuc": "ngang",
+                  "nguyenVanDong": "Có ☐ / Không: ☐"
+                }
+              ]
+            },
+            {
+              "so": "7",
+              "nhan": "Tham gia hoạt động giao dịch trên sàn dữ liệu:",
+              "kieu": "danh-sach-tich",
+              "dam": true,
+              "luaChon": [
+                "Có",
+                "Không:"
+              ],
+              "chonMot": true,
+              "boCuc": "ngang",
+              "nguyenVanDong": "Có ☐ / Không: ☐"
+            },
+            {
+              "so": "8",
+              "nhan": "Kinh doanh dịch vụ xử lý dữ liệu cá nhân:",
+              "kieu": "danh-sach-tich",
+              "dam": true,
+              "luaChon": [
+                "Có",
+                "Không:"
+              ],
+              "chonMot": true,
+              "boCuc": "ngang",
+              "nguyenVanDong": "Có ☐ / Không: ☐",
+              "con": [
+                {
+                  "nhan": "Danh mục dịch vụ xử lý dữ liệu cá nhân tổ chức cung cấp:",
+                  "kieu": "danh-sach-tich",
+                  "luaChon": [
+                    "Dịch vụ cung cấp và vận hành hệ thống, phần mềm tự động để thay mặt Bên kiểm soát, Bên kiểm soát và xử lý tiến hành xử lý dữ liệu cá nhân",
+                    "Dịch vụ phân tích và khai thác dữ liệu cá nhân, gồm: sử dụng các công cụ phân tích để tìm kiếm thông tin, xu hướng và mẫu từ dữ liệu cá nhân; áp dụng các phương pháp khai thác dữ liệu để trích xuất giá trị từ dữ liệu cá nhân, dự đoán hành vi người dùng hoặc tối ưu hóa dịch vụ",
+                    "Dịch vụ chấm điểm, xếp hạng, đánh giá mức độ tín nhiệm của chủ thể dữ liệu cá nhân",
+                    "Dịch vụ mã hóa dữ liệu cá nhân trong quá trình truyền tải và lưu trữ",
+                    "Dịch vụ thu thập, xử lý dữ liệu cá nhân trực tuyến từ trang web, ứng dụng, phần mềm và mạng xã hội",
+                    "Dịch vụ xử lý dữ liệu cá nhân tự động dựa trên công nghệ dữ liệu lớn, trí tuệ nhân tạo, chuỗi khối, vũ trụ ảo",
+                    "Dịch vụ thu thập, xử lý dữ liệu cá nhân qua trang web, ứng dụng, phần mềm chăm sóc sức khỏe, theo dõi sức khỏe, dịch vụ y tế",
+                    "Dịch vụ nền tảng ứng dụng cung cấp dữ liệu vị trí cá nhân",
+                    "Dịch vụ thu thập, xử lý dữ liệu cá nhân qua ứng dụng, phần mềm giáo dục có yếu tố giám sát như điểm danh, ghi hình, chấm điểm hành vi, nhận diện cảm xúc"
+                  ],
+                  "boCuc": {
+                    "soCot": 2,
+                    "thuTu": "theo-hang",
+                    "oTich": "ô trống bên trái mỗi lựa chọn"
+                  }
+                }
+              ]
+            },
+            {
+              "so": "9",
+              "nhan": "Biện pháp bảo vệ dữ liệu cá nhân",
+              "kieu": "nhom",
+              "dam": true,
+              "con": [
+                {
+                  "so": "9.1",
+                  "nhan": "Phương án bảo đảm an toàn dữ liệu cá nhân",
+                  "kieu": "doan",
+                  "dam": true,
+                  "huongDan": "(nêu rõ các phương án đang triển khai để bảo đảm an toàn dữ liệu cá nhân)"
+                },
+                {
+                  "so": "9.2",
+                  "nhan": "Biện pháp bảo vệ dữ liệu cá nhân",
+                  "kieu": "doan",
+                  "dam": true,
+                  "huongDan": "(nêu rõ các biện pháp kỹ thuật, quản lý, đào tạo đã triển khai; việc áp dụng tiêu chuẩn liên quan đến bảo vệ dữ liệu cá nhân; sơ đồ thiết kế hệ thống và các biện pháp bảo vệ tương ứng)"
+                },
+                {
+                  "so": "9.3",
+                  "nhan": "Kiểm tra, đánh giá an ninh mạng, an toàn hệ thống thông tin, phương tiện, thiết bị nhằm bảo vệ dữ liệu cá nhân",
+                  "kieu": "doan",
+                  "dam": true,
+                  "huongDan": "(nêu cụ thể nội dung, đối tượng, tần suất, mục đích)"
+                },
+                {
+                  "so": "9.4",
+                  "nhan": "Phương án bảo đảm an toàn dữ liệu cá nhân của Bên nhận dữ liệu cá nhân xuyên biên giới",
+                  "kieu": "doan",
+                  "dam": true
+                }
+              ]
+            },
+            {
+              "so": "10",
+              "nhan": "Đánh giá tuân thủ các quy định về bảo vệ dữ liệu cá nhân",
+              "kieu": "doan",
+              "dam": true,
+              "huongDan": "(nêu cụ thể hình thức, thời điểm và kết quả đánh giá tuân thủ)"
+            }
+          ]
+        },
+        {
+          "so": "III",
+          "tieuDe": "ĐÁNH GIÁ TÁC ĐỘNG CHUYỂN DỮ LIỆU CÁ NHÂN XUYÊN BIÊN GIỚI",
+          "truong": [
+            {
+              "so": "1",
+              "nhan": "Đánh giá tổng quan tình hình, hoạt động kinh doanh có liên quan tới việc chuyển dữ liệu cá nhân xuyên biên giới",
+              "kieu": "doan",
+              "dam": true,
+              "huongDan": "(nêu rõ sự cần thiết của hoạt động chuyển dữ liệu cá nhân xuyên biên giới trong lĩnh vực hoạt động của tổ chức; thực trang xử lý dữ liệu cá nhân của tổ chức bao gồm thuận lợi và khó khăn, rủi ro trong việc chuyển dữ liệu cá nhân xuyên biên giới)"
+            },
+            {
+              "so": "2",
+              "nhan": "Đánh giá tác động việc chuyển dữ liệu cá nhân xuyên biên giới",
+              "kieu": "nhom",
+              "dam": true,
+              "huongDan": "(đánh giá theo từng nội dung cụ thể, phân tích mỗi vấn đề, bao gồm mô tả thực trạng, phân tích yêu cầu, dự kiến tình huống phát sinh, nguyên nhân, giải pháp; đánh giá tác động các giải pháp đề xuất (tích cực, tiêu cực) của từng giải pháp; kiến nghị trên cơ sở so sánh tác động tích cực, tiêu cực. Tác động được đánh giá theo phương pháp định lượng, phương pháp định tính, nêu rõ hậu quả, thiệt hại không mong muốn có khả năng xảy ra, các biện pháp giảm thiểu hoặc loại bỏ nguy cơ, tác hại đó.)",
+              "con": [
+                {
+                  "so": "2.1.",
+                  "nhan": "Tác động đến chủ thể dữ liệu:",
+                  "kieu": "nhom",
+                  "dam": true,
+                  "moTa": "được đánh giá trên cơ sở phân tích khả năng tác động trực tiếp của việc xử lý dữ liệu cá nhân tới các quyền và lợi ích của chủ thể dữ liệu",
+                  "con": [
+                    {
+                      "so": "1.",
+                      "nhan": "Xác định các khía cạnh bị tác động và vấn đề",
+                      "kieu": "doan"
+                    },
+                    {
+                      "so": "2.",
+                      "nhan": "Mục tiêu giải quyết vấn đề",
+                      "kieu": "doan"
+                    },
+                    {
+                      "so": "3.",
+                      "nhan": "Các biện pháp bảo vệ dữ liệu cá nhân đã áp dụng và đề xuất để giải quyết vấn đề",
+                      "kieu": "doan"
+                    },
+                    {
+                      "so": "4.",
+                      "nhan": "Đánh giá hiệu quả và tác động của các biện pháp đối với đối tượng chịu sự tác động trực tiếp của biện pháp và các đối tượng khác có liên quan",
+                      "kieu": "doan"
+                    },
+                    {
+                      "so": "5.",
+                      "nhan": "Kiến nghị biện pháp bảo vệ dữ liệu cá nhân lựa chọn",
+                      "kieu": "doan"
+                    }
+                  ]
+                },
+                {
+                  "so": "2.2",
+                  "nhan": "Tác động đến an ninh, an toàn thông tin hệ thống của tổ chức:",
+                  "kieu": "nhom",
+                  "dam": true,
+                  "moTa": "được đánh giá dựa trên khả năng ảnh hưởng trực tiếp của hoạt động xử lý dữ liệu cá nhân tới mức độ bảo mật, toàn vẹn và khả năng sẵn sàng của hệ thống thông tin. Việc đánh giá tập trung vào các yếu tố liên quan đến nguy cơ lộ lọt, truy cập trái phép, thay đổi trái phép dữ liệu, gián đoạn vận hành hệ thống, mức độ đáp ứng của các biện pháp kỹ thuật hiện hữu và khả năng phát sinh lỗ hổng bảo mật trong quá trình xử lý dữ liệu.",
+                  "con": [
+                    {
+                      "so": "1.",
+                      "nhan": "Xác định các khía cạnh tác động và vấn đề",
+                      "kieu": "doan"
+                    },
+                    {
+                      "so": "2.",
+                      "nhan": "Mục tiêu giải quyết vấn đề",
+                      "kieu": "doan"
+                    },
+                    {
+                      "so": "3.",
+                      "nhan": "Các biện pháp bảo vệ dữ liệu cá nhân đã áp dụng và đề xuất để giải quyết vấn đề",
+                      "kieu": "doan"
+                    },
+                    {
+                      "so": "4.",
+                      "nhan": "Đánh giá hiệu quả và tác động của các biện pháp đối với đối tượng chịu sự tác động trực tiếp của biện pháp và các đối tượng khác có liên quan",
+                      "kieu": "doan"
+                    },
+                    {
+                      "so": "5.",
+                      "nhan": "Kiến nghị biện pháp bảo vệ dữ liệu cá nhân lựa chọn",
+                      "kieu": "doan"
+                    }
+                  ]
+                },
+                {
+                  "so": "2.3",
+                  "nhan": "Tác động đến an ninh quốc gia, trật tự an toàn xã hội",
+                  "kieu": "nhom",
+                  "dam": true,
+                  "moTa": "đánh giá trong trường hợp xử lý và chuyển dữ liệu cá nhân cơ bản của trên 100.000 chủ thể dữ liệu hoặc xử lý dữ liệu cá nhân nhạy cảm của trên 10.000 chủ thể dữ liệu. Việc đánh giá tập trung vào các yếu tố liên quan đến việc chuyển dữ liệu cá nhân xuyên biên giới với số lượng lớn có thể gây ảnh hưởng đến an ninh quốc gia, trật tự an toàn xã hội và các biện pháp bảo vệ dữ liệu cá nhân tương ứng.",
+                  "con": [
+                    {
+                      "so": "1.",
+                      "nhan": "Xác định các khía cạnh tác động và vấn đề",
+                      "kieu": "doan"
+                    },
+                    {
+                      "so": "2.",
+                      "nhan": "Mục tiêu giải quyết vấn đề",
+                      "kieu": "doan"
+                    },
+                    {
+                      "so": "3.",
+                      "nhan": "Các biện pháp bảo vệ dữ liệu cá nhân đã áp dụng và đề xuất để giải quyết vấn đề",
+                      "kieu": "doan"
+                    },
+                    {
+                      "so": "4.",
+                      "nhan": "Đánh giá hiệu quả và tác động của các biện pháp đối với đối tượng chịu sự tác động trực tiếp của biện pháp và các đối tượng khác có liên quan",
+                      "kieu": "doan"
+                    },
+                    {
+                      "so": "5.",
+                      "nhan": "Kiến nghị biện pháp bảo vệ dữ liệu cá nhân lựa chọn",
+                      "kieu": "doan"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "so": "3",
+              "nhan": "Đánh giá mức độ bảo vệ dữ liệu cá nhân của Bên nhận dữ liệu cá nhân",
+              "kieu": "nhom",
+              "dam": true,
+              "con": [
+                {
+                  "so": "3.1",
+                  "nhan": "Cách thức xử lý và lưu trữ dữ liệu của Bên nhận dữ liệu cá nhân",
+                  "kieu": "doan",
+                  "dam": true,
+                  "huongDan": "(nêu rõ với từng luồng xử lý dữ liệu)"
+                },
+                {
+                  "so": "3.2",
+                  "nhan": "Phương án bảo đảm an toàn dữ liệu cá nhân của Bên nhận dữ liệu cá nhân",
+                  "kieu": "doan",
+                  "dam": true,
+                  "huongDan": "(nêu rõ các phương án đang triển khai để bảo đảm an toàn dữ liệu cá nhân)"
+                },
+                {
+                  "so": "3.3",
+                  "nhan": "Các biện pháp bảo vệ dữ liệu cá nhân của Bên nhận dữ liệu cá nhân",
+                  "kieu": "doan",
+                  "dam": true,
+                  "huongDan": "(nêu rõ các biện pháp kỹ thuật, quản lý, đào tạo được triển khai; việc áp dụng tiêu chuẩn liên quan đến bảo vệ dữ liệu cá nhân)"
+                },
+                {
+                  "so": "3.4",
+                  "nhan": "Đánh giá cách thức xử lý và lưu trữ, phương án bảo đảm và các biện pháp bảo vệ dữ liệu cá nhân của Bên nhận dữ liệu cá nhân",
+                  "kieu": "doan",
+                  "dam": true,
+                  "huongDan": "(đánh giá mức độ đầy đủ, phù hợp và hiệu quả của cách chức xử lý, phương án bảo đảm an toàn dữ liệu cá nhân và các biện pháp bảo vệ dữ liệu cá nhân đã triển khai; mức độ đáp ứng yêu cầu bảo vệ dữ liệu cá nhân theo pháp luật Việt Nam; khả năng phòng ngừa, phát hiện và ứng phó rủi ro, sự cố vi phạm dữ liệu cá nhân; nhận định rủi ro còn tồn tại và đề xuất biện pháp bổ sung, khắc phục nếu có)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "so": "IV",
+          "tieuDe": "PHỤ LỤC",
+          "huongDan": "(Liệt kê danh sách tên các tài liệu, chính sách, quy trình, quy định, biểu mẫu kèm theo hồ sơ khai này)",
+          "truong": [
+            {
+              "nhan": "",
+              "kieu": "doan"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ma": "B",
+      "tieuDe": "PHẦN B. THÔNG TIN CÁC BÊN LIÊN QUAN TRONG HOẠT ĐỘNG CHUYỂN DỮ LIỆU CÁ NHÂN XUYÊN BIÊN GIỚI",
+      "muc": [
+        {
+          "so": "I.",
+          "tieuDe": "THÔNG TIN CỦA BÊN THAY MẶT BÊN CHUYỂN THỰC HIỆN CHUYỂN DỮ LIỆU CÁ NHÂN XUYÊN BIÊN GIỚI",
+          "huongDan": "(Kê khai trong trường hợp thỏa thuận cho bên khác trực tiếp chuyển dữ liệu cá nhân xuyên biên giới)",
+          "truong": [
+            {
+              "nhan": "",
+              "kieu": "bang",
+              "cot": [
+                "STT",
+                "Tên tổ chức/cá nhân",
+                "Mã số thuế",
+                "Thông tin Bộ phận/ Nhân sự bảo vệ dữ liệu cá nhân",
+                "Hợp đồng/ Thỏa thuận chuyển dữ liệu cá nhân xuyên biên giới (Số, ngày tháng năm)",
+                "Dịch vụ hợp tác",
+                "Ghi chú (Lý do, nội dung giải thích)"
+              ],
+              "cotHuongDan": {
+                "Hợp đồng/ Thỏa thuận chuyển dữ liệu cá nhân xuyên biên giới (Số, ngày tháng năm)": "(Số, ngày tháng năm)",
+                "Ghi chú (Lý do, nội dung giải thích)": "(Lý do, nội dung giải thích)"
+              }
+            }
+          ]
+        },
+        {
+          "so": "II.",
+          "tieuDe": "THÔNG TIN CỦA BÊN NHẬN DỮ LIỆU CÁ NHÂN XUYÊN BIÊN GIỚI",
+          "huongDan": "(Kê khai phù hợp với mối quan hệ trong hoạt động chuyển và nhận dữ liệu cá nhân)",
+          "truong": [
+            {
+              "nhan": "",
+              "kieu": "bang",
+              "cot": [
+                "STT",
+                "Tên tổ chức/cá nhân",
+                "Mã số thuế",
+                "Thông tin Bộ phận/ Nhân sự bảo vệ dữ liệu cá nhân",
+                "Hợp đồng/ Thỏa thuận chuyển dữ liệu cá nhân xuyên biên giới (Số, ngày tháng năm)",
+                "Dịch vụ hợp tác",
+                "Ghi chú (Lý do, nội dung giải thích)"
+              ],
+              "cotHuongDan": {
+                "Hợp đồng/ Thỏa thuận chuyển dữ liệu cá nhân xuyên biên giới (Số, ngày tháng năm)": "(Số, ngày tháng năm)",
+                "Ghi chú (Lý do, nội dung giải thích)": "(Lý do, nội dung giải thích)"
+              }
+            }
+          ]
+        },
+        {
+          "so": "III.",
+          "tieuDe": "THÔNG TIN CỦA BÊN KHÁC",
+          "huongDan": "(Các bên khác có liên quan trong hoạt động chuyển dữ liệu cá nhân xuyên biên giới)",
+          "truong": [
+            {
+              "nhan": "",
+              "kieu": "bang",
+              "cot": [
+                "STT",
+                "Tên tổ chức/cá nhân",
+                "Mã số thuế",
+                "Thông tin Bộ phận/ Nhân sự bảo vệ dữ liệu cá nhân",
+                "Hợp đồng/ Thỏa thuận có liên quan (Số, ngày tháng năm)",
+                "Dịch vụ hợp tác",
+                "Ghi chú (Lý do, nội dung giải thích)"
+              ],
+              "cotHuongDan": {
+                "Hợp đồng/ Thỏa thuận có liên quan (Số, ngày tháng năm)": "(Số, ngày tháng năm)",
+                "Ghi chú (Lý do, nội dung giải thích)": "(Lý do, nội dung giải thích)"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ghiChuTrich": [
+    "Bản gốc ghi tiêu đề góc phải là \"Mẫu 09\" (không có chữ \"số\"); danh mục mẫu ở đầu Phụ lục ghi \"Mẫu số 09 — Báo cáo đánh giá tác động chuyển dữ liệu cá nhân xuyên biên giới\".",
+    "Mẫu không có phần cam kết / chữ ký ở cuối (bản gốc kết thúc ở bảng Phần B mục III, trang 65).",
+    "Danh sách tích in thành bảng 2 cột (ô tích – nội dung – ô tích – nội dung); \"luaChon\" giữ thứ tự đọc theo hàng (trái rồi phải), hàng cuối có thể chỉ có ô trái.",
+    "Bảng Phần B: tiêu đề cột in ngắt dòng trong ô; đã nối lại. Phần chữ nghiêng trong ngoặc của cột ghi ở \"cotHuongDan\".",
+    "Nguyên văn giữ lỗi gốc: \"Webstie\" (mục I.7), \"thực trang\" (III.1), \"cách chức xử lý\" (III.3.4).",
+    "Mục II.1 trong bản gốc chỉ có số \"1\", không có tiêu đề."
+  ]
+}
