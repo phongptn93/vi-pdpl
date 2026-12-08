@@ -3,6 +3,9 @@
   "owner": {
     "name": "Phong Pham"
   },
+  "metadata": {
+    "description": "Rà soát và lập hồ sơ bảo vệ dữ liệu cá nhân theo pháp luật Việt Nam cho đội làm phần mềm."
+  },
   "plugins": [
     {
       "name": "vi-pdpl",
