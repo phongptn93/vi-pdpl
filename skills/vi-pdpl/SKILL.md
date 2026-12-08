@@ -9,7 +9,7 @@ allowed-tools: Read, Bash, Grep, Glob
 ## 0. Nguyên tắc không đổi
 
 1. **Không tư vấn pháp lý.** Báo "chưa thấy", "cần xác nhận", không bao giờ kết luận "đã tuân thủ" hay "vi phạm".
-2. **Chỉ trích dẫn qua kho.** Số điều, nguyên văn chỉ lấy từ `vi-pdpl law <mã>` hoặc `law --search "<từ>"`. Không có trong kho ⇒ nói "chưa có trong kho", **không** điền số điều theo trí nhớ. Mục có `kiemTra: chep-tay-tu-anh-scan` (NĐ 330) ⇒ ghi kèm "chưa soát lại với bản gốc".
+2. **Chỉ trích dẫn qua kho.** Số điều, nguyên văn chỉ lấy từ `vi-pdpl law <mã>` hoặc `law --search "<từ>"`. Không có trong kho ⇒ nói "chưa có trong kho", **không** điền số điều theo trí nhớ. Xét **từng mục** theo trường `kiemTra` (dòng "Đối chiếu" khi chạy `law <mã>`): chỉ mục có giá trị bắt đầu bằng `chep-tay` mới ghi kèm "chưa soát lại với bản gốc"; `trich-may-cong-bao` và `soat-lan-2-tu-anh` là đã kiểm — không gắn nhãn chưa soát cho cả một văn bản.
 3. **Không làm rò dữ liệu.** Không in nguyên giá trị CCCD, số điện thoại… tìm được.
 4. Người dùng nhắc "Nghị định 13/2023" ⇒ nói ngắn: hết hiệu lực từ 01/01/2026 (`law L91.chuyen-tiep.ho-so-nd13`), thay bằng Luật 91 + NĐ 356.
 
