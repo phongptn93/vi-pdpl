@@ -12,7 +12,7 @@ import { renderMau } from '../src/mau.js';
 import { scanText } from '../src/scan.js';
 import { walk, unreadable } from '../src/files.js';
 import { DETECTORS } from '../src/detectors.js';
-import { LAW, lawStatus, cite, searchLaw, resolve, AMENDMENTS } from '../src/law/index.js';
+import { LAW, lawStatus, cite, searchLaw, resolve, AMENDMENTS, SOURCES, freshness } from '../src/law/index.js';
 import { inventory, summarize } from '../src/inventory.js';
 import { flows } from '../src/flows.js';
 import { c, pad, wrap, paint, SYM, citeShort, citeList, outputMode } from '../src/term.js';
@@ -44,6 +44,7 @@ function lawFooter() {
   if (st.unverified) lines.push(`⚠ ${st.unverified} mục chưa soát lại sau khi chép (xem trường kiemTra).`);
   if (st.amended) lines.push(`(${st.amended} mục đã có văn bản sửa đổi — trích dẫn tự dùng bản đang hiệu lực.)`);
   if (st.stale) lines.push(`⚠ Kho đối chiếu lần cuối ${st.oldest}, quá 90 ngày — kiểm tra văn bản mới.`);
+  { const f = freshness(); if (f.overdue) lines.push(`⚠ Tra văn bản mới lần cuối ${f.lastSearch ?? 'chưa từng'} — quá ${f.limit} ngày: có thể đã có văn bản sửa đổi chưa vào kho (vi-pdpl law --status).`); }
   return lines.join(' ');
 }
 
@@ -145,8 +146,17 @@ function printLawStatus() {
     console.log(`\n${c.bold('Văn bản sửa đổi đã áp')}`);
     for (const [doc, n] of applied) console.log(`  ${doc}: ${n} thay đổi (sua-doi.json)`);
   }
-  console.log(c.gray('\nKho không tự biết văn bản mới ban hành. Trước mỗi đợt lập hồ sơ: tìm văn bản sửa đổi / hướng dẫn mới'));
-  console.log(c.gray('của Luật 91/2025/QH15 và các nghị định trên, đối chiếu ngày ban hành với ngày đối chiếu ở trên.'));
+  console.log(`\n${c.bold('Danh mục văn bản')}`);
+  const ST = { 'con-hieu-luc': c.green('còn hiệu lực'), 'con-hieu-luc-da-sua-doi': c.yellow('còn hiệu lực, đã sửa đổi'), 'het-hieu-luc': c.gray('hết hiệu lực') };
+  const KHO = { 'toan-van': 'kho: toàn văn', 'mot-phan': 'kho: một phần', khong: 'kho: không có' };
+  for (const v of SOURCES.vanBan ?? []) {
+    console.log(`  ${pad(c.cyan(v.so), 18)} ${pad(ST[v.trangThai] ?? v.trangThai, 26)} hiệu lực ${v.hieuLuc}${v.hetHieuLuc ? ` → ${v.hetHieuLuc}` : ''} · ${KHO[v.trongKho] ?? v.trongKho}`);
+  }
+  const f = freshness();
+  const line = `Tra văn bản mới gần nhất: ${f.lastSearch ?? 'chưa từng'}${f.days !== null ? ` (${f.days} ngày trước, hạn tra lại ${f.limit} ngày)` : ''}`;
+  console.log(`\n${f.overdue ? c.redBold(`× ${line} — QUÁ HẠN`) : c.green(`✓ ${line}`)}`);
+  console.log(c.gray('Kho không tự biết văn bản mới ban hành. Quá hạn ⇒ tra văn bản sửa đổi / hướng dẫn mới của Luật 91/2025/QH15'));
+  console.log(c.gray('và các nghị định trên trước khi lập hồ sơ; có văn bản mới thì cập nhật kho, rồi ghi ngày tra vào src/law/van-ban.json.'));
 }
 
 function cmdLaw() {
@@ -155,7 +165,13 @@ function cmdLaw() {
     for (const l of searchLaw(q)) console.log(`${l.key}\t${l.vanBan}, ${l.dieu} — ${l.tieuDe}`);
     return;
   }
-  if (args.includes('--status')) return printLawStatus();
+  if (args.includes('--sources')) return console.log(JSON.stringify({ ...SOURCES, freshness: freshness() }, null, 2));
+  if (args.includes('--status')) {
+    printLawStatus();
+    // CI định kỳ: quá hạn tra văn bản mới ⇒ mã thoát 1 để mở issue nhắc.
+    if (args.includes('--fail-stale') && freshness().overdue) process.exitCode = 1;
+    return;
+  }
   const key = positional()[0];
   if (!LAW[key]) { for (const k of Object.keys(LAW)) console.log(k); return; }
   const r = resolve(key);

@@ -16,6 +16,16 @@ allowed-tools: Read, Bash, Grep, Glob
 
 CLI: `node <gốc>/bin/vi-pdpl.js` (gốc = hai cấp trên thư mục skill). Node ≥ 18, không cài gói. Lệnh, cờ, giá trị chuẩn là tiếng Anh; tên tiếng Việt cũ (`ho-so`, `--vai-tro xu-ly`…) vẫn chạy. Khi gợi ý lệnh cho người dùng, dùng tên tiếng Anh. Thêm `--format md` khi cần dán kết quả vào câu trả lời (mặc định ở terminal là kiểu có màu).
 
+## 0b. Kiểm văn bản mới — trước khi soạn / rà hồ sơ, xử lý sự cố, hay trả lời "luật quy định gì"
+
+Kho không tự biết văn bản mới ban hành (đã từng sót NĐ 392 sửa NĐ 356). Chạy `law --sources` (JSON): xem `freshness.overdue` và danh mục `vanBan`.
+
+- `overdue: false` ⇒ dùng kho, không cần tra.
+- `overdue: true` **và** có công cụ tìm web ⇒ tra theo `traVanBanMoi.truyVan` (thêm năm hiện tại), chỉ tìm văn bản **ban hành sau** `traVanBanMoi.ngay`: nghị định / thông tư sửa đổi, hướng dẫn Luật 91, sửa NĐ 356, xử phạt.
+  - Thấy văn bản **không có** trong `vanBan` ⇒ nói ngay đầu câu trả lời: "Kho chưa có <số hiệu> (ban hành <ngày>, hiệu lực <ngày>) — phần liên quan có thể đã đổi", kèm nguồn tìm được. **Không** dùng nội dung bài báo thay cho nguyên văn, **không** tự sửa kho; đề nghị cập nhật kho (chép nguyên văn từ Công báo theo `AGENTS.md`).
+  - Không thấy gì ⇒ nói ngắn "đã tra văn bản mới đến ngày …, chưa thấy văn bản sửa đổi".
+- `overdue: true` mà không tra được web ⇒ ghi rõ "kho tra văn bản mới lần cuối <ngày>, có thể đã có văn bản mới".
+
 ## 1. Chọn việc
 
 | Người dùng hỏi | Lệnh |

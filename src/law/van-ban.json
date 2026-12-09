@@ -1,0 +1,21 @@
+{
+  "$ghiChu": "Danh mục văn bản kho biết tới. Không phải mục luật (index.js bỏ qua tệp này). Cập nhật 'traVanBanMoi' mỗi lần tra văn bản mới, kể cả khi không thấy gì.",
+  "traVanBanMoi": {
+    "ngay": "2026-12-09",
+    "truyVan": [
+      "nghị định sửa đổi Nghị định 356/2025/NĐ-CP",
+      "văn bản hướng dẫn Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15",
+      "nghị định xử phạt vi phạm hành chính bảo vệ dữ liệu cá nhân",
+      "thông tư Bộ Công an bảo vệ dữ liệu cá nhân"
+    ],
+    "ketQua": "Thấy NĐ 392/2026/NĐ-CP (sửa NĐ 356) — đã đưa vào kho. Chưa thấy thông tư hướng dẫn."
+  },
+  "hanTraLai": 30,
+  "vanBan": [
+    { "so": "91/2025/QH15", "ten": "Luật Bảo vệ dữ liệu cá nhân", "banHanh": "2025-06-26", "hieuLuc": "2026-01-01", "trangThai": "con-hieu-luc", "trongKho": "toan-van" },
+    { "so": "356/2025/NĐ-CP", "ten": "Nghị định quy định chi tiết một số điều và biện pháp thi hành Luật Bảo vệ dữ liệu cá nhân", "banHanh": "2025-12-31", "hieuLuc": "2026-01-01", "trangThai": "con-hieu-luc-da-sua-doi", "trongKho": "toan-van", "suaDoiBoi": ["392/2026/NĐ-CP"] },
+    { "so": "330/2026/NĐ-CP", "ten": "Nghị định quy định xử phạt vi phạm hành chính trong lĩnh vực an ninh mạng và bảo vệ dữ liệu cá nhân", "banHanh": "2026-08-19", "hieuLuc": "2026-08-19", "trangThai": "con-hieu-luc", "trongKho": "mot-phan", "ghiChu": "Có Chương I, Điều 39–82 (phần dữ liệu cá nhân); Điều 9–38 (an ninh mạng) ngoài phạm vi" },
+    { "so": "392/2026/NĐ-CP", "ten": "Nghị định sửa đổi, bổ sung các nghị định liên quan đến thủ tục hành chính, điều kiện đầu tư kinh doanh trong lĩnh vực an ninh, trật tự", "banHanh": "2026-10-20", "hieuLuc": "2026-11-15", "trangThai": "con-hieu-luc", "trongKho": "mot-phan", "ghiChu": "Chỉ Điều 42–49 (phần sửa NĐ 356); các điều còn lại sửa nghị định khác, ngoài phạm vi" },
+    { "so": "13/2023/NĐ-CP", "ten": "Nghị định về bảo vệ dữ liệu cá nhân", "banHanh": "2023-04-17", "hieuLuc": "2023-07-01", "trangThai": "het-hieu-luc", "hetHieuLuc": "2026-01-01", "trongKho": "khong", "ghiChu": "Thay bằng Luật 91/2025/QH15 và NĐ 356/2025/NĐ-CP" }
+  ]
+}

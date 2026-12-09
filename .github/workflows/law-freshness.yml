@@ -1,0 +1,44 @@
+# Nhắc tra văn bản pháp luật mới: kho không tự biết khi có nghị định / thông tư sửa đổi.
+# Mỗi tháng kiểm `traVanBanMoi.ngay` trong src/law/van-ban.json; quá `hanTraLai` ngày ⇒ mở issue nhắc
+# (không mở trùng nếu đã có issue đang mở cùng nhãn). Không tự tra web, không tự sửa kho.
+name: law-freshness
+
+on:
+  schedule:
+    - cron: '0 2 1 * *'   # 09:00 giờ Việt Nam ngày 1 hằng tháng
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Kiểm hạn tra văn bản mới
+        id: fresh
+        run: |
+          node bin/vi-pdpl.js law --status --fail-stale --format md > status.md && echo "overdue=false" >> "$GITHUB_OUTPUT" || echo "overdue=true" >> "$GITHUB_OUTPUT"
+          cat status.md
+      - name: Mở issue nhắc
+        if: steps.fresh.outputs.overdue == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create law-freshness --color D93F0B --description "Nhắc tra văn bản pháp luật mới" 2>/dev/null || true
+          if [ -n "$(gh issue list --label law-freshness --state open --json number --jq '.[].number')" ]; then
+            echo "Đã có issue nhắc đang mở."; exit 0
+          fi
+          {
+            echo "Kho điều khoản đã quá hạn tra văn bản mới."
+            echo
+            echo "Việc cần làm: tìm văn bản ban hành sau ngày tra gần nhất (nghị định / thông tư sửa đổi, hướng dẫn Luật 91/2025/QH15, sửa NĐ 356/2025/NĐ-CP, xử phạt); có văn bản mới thì chép nguyên văn từ Công báo vào src/law/ (xem AGENTS.md); cuối cùng ghi ngày tra vào src/law/van-ban.json (traVanBanMoi), kể cả khi không thấy gì."
+            echo
+            echo '```'; cat status.md; echo '```'
+          } > body.md
+          gh issue create --title "Tra văn bản pháp luật mới cho kho vi-pdpl" --label law-freshness --body-file body.md

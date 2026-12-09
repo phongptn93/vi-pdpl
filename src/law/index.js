@@ -23,8 +23,23 @@ const MAP_FILE = 'sua-doi.json';
 
 /** @type {Record<string,{key:string,vanBan:string,dieu:string,tieuDe:string,nguyenVan:string,nguon:string,doiChieu:string,kiemTra?:string,hieuLucTu?:string,suaDoiTai?:string}>} */
 export const LAW = {};
-for (const f of readdirSync(DIR).filter((n) => n.endsWith('.json') && n !== MAP_FILE).sort()) {
+const SOURCES_FILE = 'van-ban.json';
+for (const f of readdirSync(DIR).filter((n) => n.endsWith('.json') && n !== MAP_FILE && n !== SOURCES_FILE).sort()) {
   for (const item of JSON.parse(readFileSync(join(DIR, f), 'utf8'))) LAW[item.key] = item;
+}
+
+/** Danh mục văn bản kho biết tới + lần tra văn bản mới gần nhất (src/law/van-ban.json). */
+export const SOURCES = existsSync(join(DIR, SOURCES_FILE)) ? JSON.parse(readFileSync(join(DIR, SOURCES_FILE), 'utf8')) : { vanBan: [], traVanBanMoi: null, hanTraLai: 30 };
+
+/**
+ * Kho không tự biết văn bản mới ban hành. Trả về số ngày từ lần tra gần nhất và có quá hạn tra lại không.
+ * Quá hạn ⇒ skill phải tra web trước khi soạn hồ sơ; CI định kỳ mở issue nhắc.
+ */
+export function freshness(today = new Date()) {
+  const last = SOURCES.traVanBanMoi?.ngay ?? null;
+  const days = last ? Math.floor((today - new Date(last)) / 86_400_000) : null;
+  const limit = SOURCES.hanTraLai ?? 30;
+  return { lastSearch: last, days, limit, overdue: days === null || days > limit };
 }
 
 /** Bảng sửa đổi (rỗng nếu chưa có văn bản sửa đổi nào). */

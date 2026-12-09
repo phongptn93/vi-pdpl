@@ -166,6 +166,8 @@ vi-pdpl không gửi gì ra mạng. Lệnh `scan` che giá trị tìm được (
 | Nghị định 392/2026/NĐ-CP | Điều 42–49 (phần sửa NĐ 356) | Công báo số 566 ngày 30/10/2026 | Trích máy, đối chiếu ba cách. Sửa NĐ 356 Điều 17, 18, 19, 20, 25, 26 từ 15/11/2026; không thay mẫu biểu |
 | Nghị định 330/2026/NĐ-CP | 52/82 điều: Chương I (1–8), phần bảo vệ dữ liệu cá nhân (39–79), thi hành (80–82) | Bản PDF scan có chữ ký trên xaydungchinhsach.chinhphu.vn | Chép từ ảnh trang, soát lần hai độc lập (trường `kiemTra`). Điều 9–38 (an ninh mạng) ngoài phạm vi |
 
+**Văn bản mới.** Công cụ không tự biết khi có nghị định / thông tư mới. Ba lớp chặn: [`src/law/van-ban.json`](src/law/van-ban.json) ghi danh mục văn bản và **lần tra văn bản mới gần nhất**; khi quá 30 ngày, skill tự tra web trước khi soạn hồ sơ và báo rõ văn bản nào kho chưa có (không dùng bài báo thay nguyên văn); workflow [`law-freshness`](.github/workflows/law-freshness.yml) chạy ngày 1 hằng tháng, quá hạn thì mở issue nhắc. Xem tình trạng: `vi-pdpl law --status`.
+
 **Văn bản sửa đổi.** [`src/law/sua-doi.json`](src/law/sua-doi.json) ghi khoản nào bị văn bản nào sửa, từ ngày nào. Trích một khoản đã bị thay ⇒ công cụ tự dùng bản đang hiệu lực, ghi "(sửa đổi bởi …)"; mục gộp nhiều khoản mà chỉ một khoản bị sửa ⇒ giữ mục, ghi "sửa một phần" và in kèm khoản mới. Hồ sơ đã nộp trước 15/11/2026 vẫn theo NĐ 356 bản gốc (NĐ 392 Điều 49 khoản 3). Tình trạng kho: `vi-pdpl law --status`.
 
 Lỗi in của bản gốc được giữ nguyên: "Webstie" ở Mẫu 09 / 10, hai ô lặp ở mục 3.2 Mẫu 10 (công cụ không đếm trùng).
