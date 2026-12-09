@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { filled } from './khai-bao.js';
 import { flowDiagram } from './ho-so.js';
 import { AMENDMENTS } from './law/index.js';
+import { retentionEvidence } from './retention.js';
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), 'law', 'mau');
 /**
@@ -103,6 +104,8 @@ const DPO_FIELDS = { 'Tên Bộ phận:': 'boPhan', 'Điện thoại Bộ phận
 
 const val = (v) => (filled(v) ? String(v) : TODO);
 const hint = (f) => (f.huongDan ? `\n  *${f.huongDan}*` : '');
+/** Chính sách do người khai viết; bằng chứng từ mã nguồn (lệnh retention) đi kèm phía dưới, không thay chính sách. */
+const withEvidence = (policy, ev) => (ev ? `${policy}\n\n${ev}` : policy);
 
 function recipients(snap, onlyAbroad) {
   return snap.providers.filter((p) => p.xuyenBienGioi !== 'thap' && (!onlyAbroad || p.xuyenBienGioi === 'co' || p.xuyenBienGioi === 'tuy-vung'));
@@ -193,8 +196,8 @@ function renderField(f, ctx, depth) {
     let body = null;
     if (/^Luồng chuyển dữ liệu cá nhân xuyên biên giới/.test(t)) body = `${flowDiagram(snap, true)}\n\n${recipientTable(snap, kb, true)}`;
     else if (/^Sự đồng ý/.test(t)) body = val(kb?.dongY);
-    else if (/lưu trữ dữ liệu cá nhân$/.test(t)) body = val(kb?.luuTru);
-    else if (/xóa, hủy/.test(t)) body = val(kb?.xoaHuy ?? kb?.luuTru);
+    else if (/lưu trữ dữ liệu cá nhân$/.test(t)) body = withEvidence(val(kb?.luuTru), retentionEvidence(ctx.retention, 'luu-tru'));
+    else if (/xóa, hủy/.test(t)) body = withEvidence(val(kb?.xoaHuy ?? kb?.luuTru), retentionEvidence(ctx.retention, 'xoa-huy'));
     else if (/^Cách thức xử lý và lưu trữ dữ liệu của Bên nhận/.test(t)) body = 'Xem bảng bên nhận ở mục II.2 (vùng xử lý, thời gian lưu, có dùng để huấn luyện không).';
     else if (/^Phương án bảo đảm an toàn dữ liệu cá nhân của Bên nhận/.test(t)) body = `Theo cam kết / tài liệu bảo mật của từng bên nhận ở mục II.2 — ${TODO} đính kèm tài liệu của nhà cung cấp.`;
     else if (/^Phương án bảo đảm an toàn dữ liệu cá nhân$/.test(t)) body = `${val(kb?.bienPhap)}\n\n${securityLines(snap)}`;
@@ -236,12 +239,12 @@ function renderField(f, ctx, depth) {
 /**
  * @param {'09'|'10'} so
  */
-export function renderMau(so, snap, kb, { ngay = new Date().toISOString().slice(0, 10) } = {}) {
+export function renderMau(so, snap, kb, { ngay = new Date().toISOString().slice(0, 10), retention = null } = {}) {
   const form = loadMau(so);
   const ev = evidence(snap);
   const basicList = tickList(findOptions(form, /^Dữ liệu cá nhân cơ bản/), ev.basic);
   const sensitiveList = tickList(findOptions(form, /^Dữ liệu cá nhân nhạy cảm/), ev.sensitive);
-  const ctx = { snap, kb, mau: so, basicList, sensitiveList, counts: { basic: basicList.count, sensitive: sensitiveList.count } };
+  const ctx = { snap, kb, mau: so, retention, basicList, sensitiveList, counts: { basic: basicList.count, sensitive: sensitiveList.count } };
   const out = [
     `# BẢN NHÁP — ${form.mau}: ${form.tieuDe}`,
     '',

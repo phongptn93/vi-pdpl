@@ -13,6 +13,7 @@ export const COMMANDS = {
   collect: ['thu-thap'],
   flows: ['luong'],
   'ai-trace': ['goi-ai'],
+  retention: ['luu-tru'],
   declare: ['khai-bao'],
   dpia: ['ho-so'],
   'check-doc': ['kiem-ho-so'],

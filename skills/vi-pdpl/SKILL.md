@@ -40,10 +40,18 @@ Kho không tự biết văn bản mới ban hành (đã từng sót NĐ 392 sử
 | Màn hình nào thu thập dữ liệu cá nhân, có dùng camera / định vị / tải tệp không | `collect <thư-mục-giao-diện>` |
 | Dữ liệu gì đi vào lệnh gọi AI, có che trước khi gửi không | `ai-trace <thư-mục>` rồi ĐỌC các tệp nó liệt kê |
 | Có sự cố lộ / mất dữ liệu, phải làm gì, hạn bao giờ | `incident --role controller|joint|processor|third-party --detected-at "dd/mm/yyyy hh:mm" [--data location,biometric,financial]` |
+| Dữ liệu có bị xóa thật không, giữ bao lâu, xóa mềm có sao không, có làm được yêu cầu xóa của khách không | `retention <thư-mục>` |
+| Cần tệp Word để nộp / gửi ký | thêm `--out <tệp>.docx` vào `dpia` (kèm `--cover-letter`) hoặc `incident` |
 
 **declare**: `.vi-pdpl/khai-bao.json` giữ phần mã nguồn không biết. Chạy lại không ghi đè phần đã điền, chỉ thêm khoá mới (vd bên nhận mới). **Không** tự điền mục đích, cơ sở pháp lý, thời hạn lưu, người phụ trách, mã số thuế, các câu Có/Không (chuyển giao có thu phí, sàn dữ liệu, kinh doanh dịch vụ xử lý) — hỏi người dùng. `benNhan.<id>.duLieuGuiDi` có thể điền từ việc đọc mã (adapter, tool, kênh), ghi rõ "theo mã nguồn ngày … — cần xác nhận".
 
 **dpia**: mặc định in theo bố cục **Mẫu 10** (xử lý) / **Mẫu 09** (xuyên biên giới), nhãn và hướng dẫn nguyên văn Công báo. Ô 3.1 / 3.2 tích ☑ theo tên cột, kèm bằng chứng — đọc lại các ô tích từ cột tin cậy `trung-binh` (vd CustomerName của doanh nghiệp không phải họ tên cá nhân). Email, IP, mã nhân viên rơi vào ô "Các thông tin khác…" vì Điều 3 không có ô riêng. Hai ô in lặp ở 3.2 Mẫu 10 là lỗi bản gốc, không đếm trùng.
+
+Mẫu 10 mục 5 (lưu trữ) / 6 (xóa, hủy): ô chính sách vẫn là `[CẦN BỔ SUNG]` (người khai viết); dưới đó là đoạn *"Theo mã nguồn (máy đọc, cần xác nhận)"* lấy từ `retention` — bằng chứng, không thay chính sách.
+
+**`--out x.docx`**: văn bản Word để nộp — khổ A4, Times New Roman 13, lề theo NĐ 30/2020; mẫu thông báo có quốc hiệu, tiêu ngữ, kính gửi, khối ký (Mẫu 09 / 10 gốc không có khối ký thì không thêm); bỏ ghi chú soạn thảo; ô `[CẦN BỔ SUNG]` tô vàng; sơ đồ luồng thành bảng "Từ | Đến". Nhắc người dùng: người có thẩm quyền đọc lại, điền ô vàng, ký trước khi nộp.
+
+**retention**: bốn mức — *chỉ xóa mềm* (IsDeleted, không thấy xóa thật), *không thấy xóa*, *xóa thật khi người dùng xóa* (không có job theo hạn), *có job dọn theo thời hạn*. Chỉ đọc mã: job SQL Agent, script vận hành, chính sách sao lưu ngoài repo thì không thấy — nói "không thấy trong mã", không nói "không có". Bảng nhạy cảm chỉ xóa mềm / không thấy xóa nêu trước. Căn cứ: `law L91.dieu-14` (k1 b, c; k3), `law ND330.nguyen-tac-xu-ly.vi-pham` (k1 c, k4 a), `law ND356.dieu-5` (k4: 20 ngày), `law ND330.dieu-44` (k3 c). Dữ liệu phải giữ theo luật chuyên ngành (kế toán, lao động) thì hỏi người dùng căn cứ, không tự kết luận là lưu quá hạn.
 
 **check-doc**: chấm "có nhắc tới", không chấm chất lượng. Bỏ qua tiêu đề chép nguyên văn luật và dòng gợi ý `[CẦN BỔ SUNG]` (không thì bản nháp rỗng vẫn đạt). Đọc được .docx, .md, .txt, .html; PDF phải chuyển sang chữ trước.
 

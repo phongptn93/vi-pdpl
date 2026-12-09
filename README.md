@@ -42,7 +42,9 @@ vi-pdpl đọc mã nguồn để trả lời những câu hồ sơ hỏi, rồi 
 | **Tìm chỗ thu thập** | `collect` | Màn hình nào có ô nhập dữ liệu cá nhân, chỗ nào mở camera, lấy vị trí, cho tải tệp lên |
 | **Tìm luồng ra ngoài** | `flows` | Dịch vụ bên ngoài được gọi (41 nhà cung cấp: AI, nhắn tin, lưu trữ, giám sát), nơi xử lý, có phải chuyển xuyên biên giới không |
 | **Khoanh vùng dữ liệu gửi AI** | `ai-trace` | Điểm gọi AI, lần ngược qua interface tới chỗ ghép dữ liệu, định danh mang dáng dữ liệu cá nhân, hàm che dữ liệu thật ra che gì |
+| **Kiểm quyền xóa, thời hạn lưu** | `retention` | Bảng nào chỉ xóa mềm (`IsDeleted`), bảng nào không thấy xóa, bảng nào có job dọn theo thời hạn; cài đặt thời hạn lưu; có chỗ nhận yêu cầu xóa của chủ thể không. Kết quả tự chèn vào Mẫu 10 mục 5, 6 |
 | **Soạn hồ sơ** | `declare` → `dpia` | Bản nháp theo **đúng bố cục Mẫu 10 / Mẫu 09**, nhãn nguyên văn Công báo; tự tích ô loại dữ liệu kèm cột làm bằng chứng; thư gửi hồ sơ Mẫu 02a / 01a |
+| **Xuất Word để nộp** | `dpia … --out hs.docx` | Tệp .docx đúng thể thức NĐ 30/2020: A4, Times New Roman 13, quốc hiệu, tiêu ngữ, kính gửi, khối ký; ô còn trống tô vàng; không cần Word hay gói nào để tạo |
 | **Chặn ở pull request** | `snapshot` → `diff` | Báo khi có bên xử lý mới ở nước ngoài, loại dữ liệu nhạy cảm mới, điểm thu thập nhạy cảm mới; nhận ra bảng đổi tên |
 | **Rà hồ sơ có sẵn** | `check-doc` | Đọc .docx / .md: thiếu nội dung nào của Điều 18 / 19, lệch mã nguồn chỗ nào, còn dẫn Nghị định 13 không, quá 6 tháng chưa cập nhật không |
 | **Xử lý sự cố** | `incident` | Việc phải làm theo vai trò và loại dữ liệu, đếm ngược 72 giờ, nội dung bắt buộc, bản nháp Mẫu 08 |
@@ -77,14 +79,15 @@ Chạy thử trên dự án mẫu đi kèm:
 vi-pdpl inventory examples/saas-mau
 vi-pdpl collect   examples/saas-mau/web
 vi-pdpl ai-trace  examples/saas-mau
+vi-pdpl retention examples/saas-mau
 vi-pdpl diff      examples/saas-mau --baseline examples/baseline-goc.json
 ```
 
 ## Quy trình đề xuất
 
-1. **Lập danh mục.** `inventory <backend>`, `collect <frontend>`, `flows <backend>`. Đọc lại các dòng tin cậy trung bình / thấp.
+1. **Lập danh mục.** `inventory <backend>`, `collect <frontend>`, `flows <backend>`, `retention <backend>`. Đọc lại các dòng tin cậy trung bình / thấp.
 2. **Khai phần mã nguồn không biết.** `declare <backend>` tạo `.vi-pdpl/khai-bao.json`: tên tổ chức, người phụ trách, mục đích, cơ sở xử lý, thời hạn lưu, dữ liệu gửi cho từng bên nhận. Chạy lại không ghi đè phần đã điền.
-3. **Soạn hồ sơ.** `dpia <backend> --frontend <frontend> --type processing --cover-letter` cho Mẫu 10 + 02a; `--type transfer` cho Mẫu 09 + 01a. Người phụ trách hoàn thiện các ô `[CẦN BỔ SUNG]`, rồi chạy `check-doc` trên bản cuối.
+3. **Soạn hồ sơ.** `dpia <backend> --frontend <frontend> --type processing --cover-letter --out ho-so.docx` cho Mẫu 02a + Mẫu 10; `--type transfer` cho Mẫu 01a + Mẫu 09. Người phụ trách điền các ô tô vàng `[CẦN BỔ SUNG]`, ký, rồi chạy `check-doc` trên bản cuối.
 4. **Chốt baseline.** `snapshot <backend> --frontend <frontend>`, commit `.vi-pdpl/baseline.json`.
 5. **Chặn ở pull request.** `diff --fail-on update` trong pipeline. Pull request có thay đổi phải khai thì đỏ; ghi vào sổ thay đổi của hồ sơ, chạy lại `snapshot` trong chính pull request đó.
 6. **Mỗi 6 tháng** (NĐ 356 Điều 20): `diff` với baseline của lần nộp trước để có danh sách thay đổi cho Mẫu 03a.
@@ -97,12 +100,13 @@ vi-pdpl diff      examples/saas-mau --baseline examples/baseline-goc.json
 | `collect <dir>` | `thu-thap` | |
 | `flows <dir>` | `luong` | `--internal congty.vn,cty.com.vn` (tên miền nội bộ, không tính là bên ngoài) |
 | `ai-trace <dir>` | `goi-ai` | `--depth 3` (số tầng lần ngược) |
+| `retention <dir>` | `luu-tru` | `--format text\|md\|json` |
 | `declare <dir>` | `khai-bao` | `--out f.json`, `--snapshot f.json` |
-| `dpia <dir>` | `ho-so` | `--type processing\|transfer`, `--frontend <dir>`, `--declaration f.json`, `--cover-letter`, `--layout form\|articles` |
+| `dpia <dir>` | `ho-so` | `--type processing\|transfer`, `--frontend <dir>`, `--declaration f.json`, `--cover-letter`, `--layout form\|articles`, `--out hs.docx\|hs.md` |
 | `check-doc <file>` | `kiem-ho-so` | `--source <dir>` hoặc `--snapshot f.json` (đối chiếu với mã nguồn), `--type` |
 | `snapshot <dir>` | `chup` | `--frontend <dir>`, `--internal …`, `--out f.json` |
 | `diff <dir>` | `so-sanh` | `--baseline f.json`, `--current f.json`, `--fail-on update\|review`, `--declaration f.json` |
-| `incident` | `su-co` | `--role controller\|joint\|processor\|third-party`, `--detected-at "dd/mm/yyyy hh:mm"`, `--data location,biometric,financial`, `--act`, `--affected`, `--impact`, `--measures`, `--declaration` |
+| `incident` | `su-co` | `--role controller\|joint\|processor\|third-party`, `--detected-at "dd/mm/yyyy hh:mm"`, `--data location,biometric,financial`, `--act`, `--affected`, `--impact`, `--measures`, `--declaration`, `--out mau08.docx` |
 | `scan <path…>` | `quet` | `--ignore PD04,0900000000` |
 | `law [key]` | `luat` | `--search "<từ khóa>"`, `--status` (tình trạng kho), `--fail-stale` (mã thoát 1 khi quá hạn tra văn bản mới), `--sources` (danh mục văn bản dạng JSON) |
 | `explain <rule>` | `giai-thich` | Giải thích một quy tắc của `scan` (vd `PD01`) |
@@ -227,6 +231,7 @@ Bộ phân loại dựa trên tên cột, tên trường và mô tả trong mã.
 
 - **Không kết luận "đã tuân thủ".** Tuân thủ còn phụ thuộc hợp đồng, quy trình, việc xin đồng ý trên thực tế và hồ sơ đã nộp. Công cụ chỉ nói "chưa thấy", "cần xác nhận".
 - **Không biết dữ liệu lúc chạy.** `ai-trace` khoanh vùng mã cần đọc; người dùng gõ gì vào chat, tải ảnh gì lên thì chỉ log thật mới cho biết.
+- **`retention` chỉ thấy mã trong repo.** Job dọn chạy bằng SQL Agent, script vận hành ngoài repo, chính sách sao lưu thì máy không thấy; "không thấy xóa" là "không thấy trong mã", cần người phụ trách xác nhận.
 - **Mọi phân loại là gợi ý theo tên.** Cột `CustomerName` của doanh nghiệp không phải họ tên cá nhân; người phụ trách xác nhận từng dòng.
 - **Nơi xử lý của nhà cung cấp** lấy theo công bố chung; dịch vụ "tùy vùng" (Azure, GCP, AWS) phải ghi vùng thực tế.
 - **Kho luật dừng ở lần tra văn bản mới gần nhất.** Công cụ nhắc khi quá hạn và skill tra web, nhưng không tự cập nhật kho: văn bản mới phải được người chép nguyên văn từ Công báo vào kho.

@@ -8,7 +8,8 @@ import { checkDoc } from '../src/check-doc.js';
 import { relative, join, dirname } from 'node:path';
 import { buildSnapshot, diffSnapshots } from '../src/snapshot.js';
 import { buildHoSo } from '../src/ho-so.js';
-import { renderMau } from '../src/mau.js';
+import { renderMau, loadMau } from '../src/mau.js';
+import { buildDocx } from '../src/docx-write.js';
 import { scanText } from '../src/scan.js';
 import { walk, unreadable } from '../src/files.js';
 import { DETECTORS } from '../src/detectors.js';
@@ -19,6 +20,7 @@ import { c, pad, wrap, paint, SYM, citeShort, citeList, outputMode } from '../sr
 import { thuThap } from '../src/thu-thap.js';
 import { goiAi } from '../src/goi-ai.js';
 import { renderSuCo } from '../src/su-co.js';
+import { retention, TINH_TRANG, CAN_CU } from '../src/retention.js';
 import { renderForm, orgFiller } from '../src/forms.js';
 import { normalizeArgs, BOOLEAN_FLAGS, COMMANDS as NAMES } from '../src/cli-names.js';
 
@@ -274,11 +276,33 @@ function cmdHoSo() {
     return;
   }
   const kb = khaiBao ?? (flag('--org') ? { toChuc: { ten: flag('--org') } } : null);
-  console.log(renderMau(loai === 'xuyen-bien-gioi' ? '09' : '10', snap, kb));
-  if (args.includes('--cover-letter')) {
-    // Hồ sơ nộp kèm thư thông báo: Mẫu 02a (xử lý) / 01a (xuyên biên giới), bản cho tổ chức.
-    console.log(`\n\n${renderForm(loai === 'xuyen-bien-gioi' ? '01a' : '02a', orgFiller(kb))}`);
+  // Mẫu 10 mục 5 / 6 (lưu trữ, xóa hủy): kèm bằng chứng từ mã nguồn — cần thư mục mã, không có khi chỉ đưa --snapshot.
+  const ret = loai !== 'xuyen-bien-gioi' && !flag('--snapshot') ? retention(root) : null;
+  const so = loai === 'xuyen-bien-gioi' ? '09' : '10';
+  const md = renderMau(so, snap, kb, { retention: ret });
+  // Hồ sơ nộp kèm thư thông báo: Mẫu 02a (xử lý) / 01a (xuyên biên giới), bản cho tổ chức.
+  const coverSo = loai === 'xuyen-bien-gioi' ? '01a' : '02a';
+  const cover = args.includes('--cover-letter') ? renderForm(coverSo, orgFiller(kb)) : null;
+  const sections = [...(cover ? [{ md: cover, form: loadMau(coverSo) }] : []), { md, form: loadMau(so) }]; // thông báo đứng trước, hồ sơ là tài liệu kèm
+  writeOrPrint(sections, kb, `${loadMau(so).tieuDe}`);
+}
+
+/**
+ * `--out x.docx` ⇒ văn bản Word để nộp (đầu văn bản, khối ký, ô trống tô vàng); `--out x.md` ⇒ Markdown; không có ⇒ in.
+ * @param {{ md: string, form?: object }[]} sections
+ */
+function writeOrPrint(sections, kb, title) {
+  const out = flag('--out');
+  const todo = sections.reduce((n, s) => n + s.md.split('[CẦN BỔ SUNG]').length - 1, 0);
+  if (out && /\.docx$/i.test(out)) {
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, buildDocx(sections, { toChuc: kb?.toChuc?.ten ?? '', title, moTa: 'Bản nháp sinh bởi vi-pdpl theo mẫu Phụ lục Nghị định 356/2025/NĐ-CP. Công cụ hỗ trợ, không phải tư vấn pháp lý.' }));
+    console.log(`Đã ghi ${out} (${sections.map((s) => s.form?.mau).filter(Boolean).join(' + ')}). Còn ${todo} ô [CẦN BỔ SUNG] — tô vàng trong tệp. Người có thẩm quyền kiểm tra, ký trước khi nộp.`);
+    return;
   }
+  const text = sections.map((s) => s.md).join('\n\n');
+  if (out) { mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, `${text}\n`); console.log(`Đã ghi ${out}. Còn ${todo} ô [CẦN BỔ SUNG].`); return; }
+  console.log(text);
 }
 
 function cmdKhaiBao() {
@@ -391,6 +415,68 @@ function cmdGoiAi() {
   console.log(`Dữ liệu cá nhân thu thập tại Việt Nam được xử lý bằng nền tảng ở nước ngoài: ${cite('L91.xuyen-bien-gioi.cac-truong-hop')} (điểm c).`);
 }
 
+const TT_ICON = { 'chi-xoa-mem': SYM.error, 'chua-thay-xoa': SYM.warn, 'xoa-that-thu-cong': SYM.info, 'co-don-theo-han': SYM.ok };
+const TT_COLOR = { 'chi-xoa-mem': c.redBold, 'chua-thay-xoa': c.yellowBold, 'xoa-that-thu-cong': c.gray, 'co-don-theo-han': c.green };
+const RETENTION_LIMIT = 'Chỉ đọc mã nguồn: job dọn chạy ngoài repo (SQL Agent, script vận hành) và cấu hình thật của môi trường thì máy không thấy.';
+
+/** Kiểu terminal cho retention: nhóm theo tình trạng, bảng nhạy cảm đánh dấu. */
+function printRetentionText(r, root) {
+  const t = r.tomTat;
+  console.log(`${c.bold('vi-pdpl retention')} ${c.gray(`· ${root}`)}\n`);
+  console.log(`${t.bang} bảng có dữ liệu cá nhân · ${c.redBold(t.chiXoaMem)} chỉ xóa mềm · ${c.yellowBold(t.chuaThayXoa)} không thấy xóa · ${t.xoaThatThuCong} xóa thật khi người dùng xóa · ${c.green(t.coDonTheoHan)} có job dọn\n`);
+  for (const s of ['chi-xoa-mem', 'chua-thay-xoa', 'xoa-that-thu-cong', 'co-don-theo-han']) {
+    const list = r.bang.filter((b) => b.tinhTrang === s);
+    if (!list.length) continue;
+    console.log(`${TT_COLOR[s](TT_ICON[s])} ${c.bold(TINH_TRANG[s])} ${c.gray(`(${list.length})`)}`);
+    for (const b of list.slice(0, 12)) {
+      const ev = b.bangChung[0] ? c.gray(`  ${b.bangChung[0].file.replace(/\\/g, '/').split('/').pop()}:${b.bangChung[0].line}${b.bangChung[0].ham ? ` ${b.bangChung[0].ham}` : ''}`) : '';
+      console.log(`  ${pad(`${b.module.replace(/^\w+\.Plugins?\./, '')}.${b.table}`, 44)} ${pad(`${b.soCot} cột`, 7)}${b.nhayCam ? c.redBold(' nhạy cảm') : ''}${ev}`);
+    }
+    if (list.length > 12) console.log(c.gray(`  … và ${list.length - 12} bảng nữa (--format md để xem đủ)`));
+    console.log('');
+  }
+  console.log(`${c.bold('Cài đặt thời hạn lưu')} ${c.gray(`(${r.caiDatThoiHan.length})`)}`);
+  console.log(r.caiDatThoiHan.length ? `  ${[...new Set(r.caiDatThoiHan.map((x) => x.ten))].slice(0, 10).join(', ')}` : c.gray('  không thấy'));
+  console.log(`${c.bold('Tiếp nhận yêu cầu xóa của chủ thể')}  ${r.diemXoa.length ? r.diemXoa.slice(0, 3).map((x) => x.ten).join(', ') : c.yellow('không thấy')}`);
+  console.log('');
+  console.log(paint(c.gray, wrap(`Xóa khi hết mục đích / hết thời hạn lưu, bằng biện pháp ngăn khôi phục: ${citeShort(CAN_CU.xoaKhiHetHan)}. Lưu quá thời gian cần thiết: ${citeShort(CAN_CU.luuQuaHan)} k1 điểm c. Yêu cầu xóa của chủ thể: thực hiện trong 20 ngày (${citeShort(CAN_CU.yeuCauXoa)} k4; phạt ${citeShort(CAN_CU.phatYeuCauXoa)} k3 điểm c).`, 80)));
+  console.log(paint(c.gray, wrap(RETENTION_LIMIT, 80)));
+}
+
+function cmdRetention() {
+  const root = positional()[0] ?? '.';
+  const r = retention(root);
+  if (json) return console.log(JSON.stringify({ law: lawStatus(), ...r }, null, 2));
+  if (outputMode(flag('--format')) === 'text') { printRetentionText(r, root); console.log(`\n${c.gray(lawFooter())}`); return; }
+  const t = r.tomTat;
+  console.log(`# Quyền xóa và thời hạn lưu — ${root}\n\n${DISCLAIMER} ${RETENTION_LIMIT}\n`);
+  console.log(`**${t.bang} bảng** có dữ liệu cá nhân: 🔴 ${t.chiXoaMem} chỉ xóa mềm · 🟡 ${t.chuaThayXoa} không thấy thao tác xóa · ⚪ ${t.xoaThatThuCong} xóa thật khi người dùng xóa · 🟢 ${t.coDonTheoHan} có job / hàm dọn theo thời hạn. ${t.nhayCamKhongDon} bảng nhạy cảm chưa có job dọn.\n`);
+  console.log('## Căn cứ\n');
+  console.log(`- Xóa, hủy khi đã hoàn thành mục đích xử lý hoặc hết thời hạn lưu trữ; phải dùng biện pháp an toàn, ngăn khôi phục trái phép (${cite(CAN_CU.xoaKhiHetHan)}, khoản 1 điểm b, c và khoản 3). Xóa mềm (IsDeleted) không làm dữ liệu biến mất: bản ghi vẫn đọc được bằng truy vấn trực tiếp.`);
+  console.log(`- Lưu trữ dữ liệu cá nhân vượt quá khoảng thời gian cần thiết bị xử phạt; biện pháp khắc phục là buộc hủy, xóa tới mức không thể khôi phục (${cite(CAN_CU.luuQuaHan)}, khoản 1 điểm c, khoản 4 điểm a).`);
+  console.log(`- Yêu cầu xóa của chủ thể: phản hồi trong 02 ngày làm việc, thực hiện trong 20 ngày (${cite(CAN_CU.yeuCauXoa)}, khoản 4); không thực hiện đúng hạn bị phạt (${cite(CAN_CU.phatYeuCauXoa)}, khoản 3 điểm c).\n`);
+  for (const s of ['chi-xoa-mem', 'chua-thay-xoa', 'xoa-that-thu-cong', 'co-don-theo-han']) {
+    const list = r.bang.filter((b) => b.tinhTrang === s);
+    if (!list.length) continue;
+    console.log(`## ${TINH_TRANG[s]} (${list.length})\n\n| Module | Bảng | Cột dữ liệu cá nhân | Nhạy cảm | Bằng chứng |\n|---|---|---|---|---|`);
+    for (const b of list) {
+      const ev = b.bangChung.slice(0, 2).map((x) => `${x.file.replace(/\\/g, '/')}:${x.line}${x.ham ? ` (${x.ham})` : ''}${x.kieu === 'script' ? ' — script chạy tay' : ''}`).join('<br>') || (b.xoaMem ? `xóa mềm: ${b.file.replace(/\\/g, '/')}` : '—');
+      console.log(`| ${b.module} | ${b.table} | ${b.cot.slice(0, 5).join(', ')}${b.cot.length > 5 ? ` (+${b.cot.length - 5})` : ''} | ${b.nhayCam ? '**có**' : ''} | ${ev} |`);
+    }
+    console.log('');
+  }
+  console.log(`## Cài đặt thời hạn lưu (${r.caiDatThoiHan.length})\n`);
+  if (!r.caiDatThoiHan.length) console.log('Không thấy cài đặt thời hạn lưu (Retention / KeepDays / TTL…) trong mã và cấu hình.');
+  for (const x of r.caiDatThoiHan.slice(0, 30)) console.log(`- \`${x.ten}\` — ${x.file.replace(/\\/g, '/')}:${x.line}`);
+  console.log(`\n## Tiếp nhận yêu cầu xóa của chủ thể\n\n${r.diemXoa.length ? r.diemXoa.map((x) => `- \`${x.ten}\` — ${x.file.replace(/\\/g, '/')}:${x.line}`).join('\n') : 'Không thấy chức năng (endpoint) cho chủ thể yêu cầu xóa dữ liệu của mình. Quy trình thủ công (email, phiếu yêu cầu) cũng được, nhưng phải có và chạy được trong hạn.'}`);
+  if (r.khuNhanDang.length) console.log(`\n## Khử nhận dạng\n\n${r.khuNhanDang.slice(0, 10).map((x) => `- \`${x.ten}\` — ${x.file.replace(/\\/g, '/')}:${x.line}`).join('\n')}`);
+  console.log('\n## Việc cần xác nhận\n');
+  console.log('1. Với bảng **chỉ xóa mềm**: thời hạn lưu sau khi đánh dấu xóa là bao lâu, ai / job nào xóa thật (kể cả bản sao lưu).');
+  console.log('2. Với bảng **không thấy xóa**: dữ liệu giữ đến bao giờ; nếu phải giữ theo luật chuyên ngành (kế toán, lao động) thì ghi căn cứ đó vào hồ sơ.');
+  console.log('3. Ghi kết quả vào Mẫu 10 mục II.5 (lưu trữ) và II.6 (xóa, hủy): `vi-pdpl dpia <thư-mục>` tự chèn phần bằng chứng này.');
+  console.log(`\n${lawFooter()}`);
+}
+
 function parseTime(s) {
   if (!s) return new Date();
   const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?$/.exec(s.trim());
@@ -405,11 +491,21 @@ function cmdSuCo() {
   if (!vaiTro) { console.error('Cần --role controller | joint | processor | third-party'); process.exitCode = 2; return; }
   const khaiBao = loadKhaiBao(flag('--declaration') ?? '.');
   const moTa = { hanhVi: flag('--act'), duLieu: flag('--affected'), diaDiem: flag('--where'), hauQua: flag('--impact'), bienPhap: flag('--measures') };
-  console.log(renderSuCo({ phatHien: parseTime(flag('--detected-at')), vaiTro, loaiDuLieu: (flag('--data') ?? '').split(',').filter(Boolean), khaiBao, moTa, now: flag('--now') ? parseTime(flag('--now')) : new Date() }));
+  const md = renderSuCo({ phatHien: parseTime(flag('--detected-at')), vaiTro, loaiDuLieu: (flag('--data') ?? '').split(',').filter(Boolean), khaiBao, moTa, now: flag('--now') ? parseTime(flag('--now')) : new Date() });
+  const out = flag('--out');
+  if (out && /\.docx$/i.test(out)) {
+    // Tệp Word chỉ chứa văn bản để gửi (Mẫu 08); phần "việc phải làm, hạn" vẫn in ra màn hình.
+    const at = md.indexOf('# BẢN NHÁP — Mẫu số 08');
+    if (at < 0) { console.log(md); console.error('\nVai trò này không phải gửi Mẫu 08 — không ghi tệp .docx.'); process.exitCode = 2; return; }
+    console.log(md.slice(0, at).replace(/\n---\s*$/, ''));
+    writeOrPrint([{ md: md.slice(at), form: loadMau('08') }], khaiBao, loadMau('08').tieuDe);
+    return;
+  }
+  writeOrPrint([{ md }], khaiBao, 'Sự cố dữ liệu cá nhân');
 }
 
 const COMMANDS = {
-  inventory: cmdInventory, collect: cmdThuThap, flows: cmdFlows, 'ai-trace': cmdGoiAi,
+  inventory: cmdInventory, collect: cmdThuThap, flows: cmdFlows, 'ai-trace': cmdGoiAi, retention: cmdRetention,
   declare: cmdKhaiBao, dpia: cmdHoSo, 'check-doc': cmdCheckDoc, incident: cmdSuCo,
   snapshot: cmdSnapshot, diff: cmdDiff, scan: cmdScan, law: cmdLaw, explain: cmdExplain,
 };
@@ -421,6 +517,7 @@ const HELP = [
     ['collect <dir>', 'màn hình thu thập dữ liệu cá nhân, camera, định vị, tải tệp'],
     ['flows <dir> [--internal congty.vn]', 'dịch vụ bên ngoài nhận dữ liệu, có xuyên biên giới không'],
     ['ai-trace <dir> [--depth 3]', 'vùng mã đưa dữ liệu vào lệnh gọi AI, có bước che không'],
+    ['retention <dir>', 'bảng nào chỉ xóa mềm, có job dọn theo thời hạn không, có chỗ nhận yêu cầu xóa không'],
   ]],
   ['Lập hồ sơ', [
     ['declare <dir>', 'tạo / bổ sung .vi-pdpl/khai-bao.json (phần người khai)'],

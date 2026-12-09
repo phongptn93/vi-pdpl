@@ -1,5 +1,12 @@
 # Lịch sử thay đổi
 
+## 0.8.0 (09/12/2026)
+
+- **Lệnh `retention`** (bí danh `luu-tru`): với mỗi bảng có dữ liệu cá nhân, xếp vào một trong bốn mức: chỉ xóa mềm, không thấy xóa, xóa thật khi người dùng xóa, có job dọn theo thời hạn. Nhận xóa mềm qua lớp cha (`ISoftDeletedEntity`), `IsDeleted` / `DeletedAt`, `paranoid`, `@SQLDelete`; xóa thật qua repository, `DbSet`, `ExecuteDelete` viết nhiều dòng, `DELETE FROM`, Prisma / TypeORM / Sequelize / Django. Kèm cài đặt thời hạn lưu, chỗ tiếp nhận yêu cầu xóa của chủ thể. Căn cứ: Luật 91 Điều 14, NĐ 356 Điều 5 khoản 4, NĐ 330 Điều 39 và 44.
+- Mẫu 10 mục 5 (lưu trữ) và 6 (xóa, hủy) kèm đoạn bằng chứng từ `retention`, ô chính sách vẫn để người khai viết.
+- **Xuất .docx** cho `dpia` và `incident` (`--out tệp.docx`): A4, Times New Roman 13, lề theo NĐ 30/2020, số trang từ trang 2; mẫu thông báo có quốc hiệu, tiêu ngữ, kính gửi, khối ký lấy từ mẫu gốc; bỏ ghi chú soạn thảo; ô `[CẦN BỔ SUNG]` tô vàng; sơ đồ luồng thành bảng. Tự ghi zip, không cần gói ngoài. `--out tệp.md` ghi Markdown.
+- `dpia --cover-letter`: thư thông báo (02a / 01a) nay đứng **trước** hồ sơ, đúng thứ tự khi nộp.
+
 ## 0.7.1 (09/12/2026)
 
 - **Theo dõi văn bản mới.** `src/law/van-ban.json` ghi danh mục văn bản và lần tra văn bản mới gần nhất (hạn tra lại 30 ngày). `law --status` hiện danh mục và hạn; `law --status --fail-stale` trả mã 1 khi quá hạn; `law --sources` xuất JSON cho skill.
