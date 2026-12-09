@@ -3,14 +3,14 @@
 # vi-pdpl
 
 **Giữ hồ sơ bảo vệ dữ liệu cá nhân khớp với mã nguồn, theo pháp luật Việt Nam.**
-Biết hệ thống lưu dữ liệu cá nhân gì, gửi đi đâu, pull request nào làm hồ sơ lỗi thời, và soạn sẵn bản nháp theo đúng biểu mẫu của Nghị định 356/2025/NĐ-CP.
+Biết hệ thống lưu dữ liệu cá nhân gì, gửi đi đâu, pull request nào làm hồ sơ lỗi thời, và soạn sẵn bản nháp theo đúng biểu mẫu của Nghị định 356/2025/NĐ-CP (đã áp sửa đổi của Nghị định 392/2026/NĐ-CP).
 
 ![Node](https://img.shields.io/badge/node-%E2%89%A518.17-339933)
 ![Phụ thuộc](https://img.shields.io/badge/ph%E1%BB%A5%20thu%E1%BB%99c-0-blue)
 ![Kho luật](https://img.shields.io/badge/kho%20lu%E1%BA%ADt-217%20m%E1%BB%A5c%20%C2%B7%209%20m%E1%BA%ABu-orange)
 [![Giấy phép](https://img.shields.io/badge/gi%E1%BA%A5y%20ph%C3%A9p-MIT-green)](LICENSE)
 
-[Bắt đầu](#bắt-đầu) · [Quy trình](#quy-trình-đề-xuất) · [Lệnh](#lệnh) · [CI](#chặn-ở-pull-request) · [Kho luật](#kho-điều-khoản) · [Giới hạn](#giới-hạn)
+[Bắt đầu](#bắt-đầu) · [Quy trình](#quy-trình-đề-xuất) · [Lệnh](#lệnh) · [CI](#chặn-ở-pull-request) · [Kho luật](#kho-điều-khoản) · [Văn bản mới](#theo-dõi-văn-bản-mới) · [Giới hạn](#giới-hạn)
 
 <br>
 
@@ -22,12 +22,12 @@ Biết hệ thống lưu dữ liệu cá nhân gì, gửi đi đâu, pull reques
 
 ## Vì sao
 
-Từ 01/01/2026, Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Nghị định 356/2025/NĐ-CP thay Nghị định 13/2023/NĐ-CP. Với một đơn vị làm phần mềm, ba nghĩa vụ sau gắn trực tiếp với mã nguồn:
+Từ 01/01/2026, Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Nghị định 356/2025/NĐ-CP thay Nghị định 13/2023/NĐ-CP; từ 15/11/2026, Nghị định 392/2026/NĐ-CP sửa thủ tục nộp và thẩm định hồ sơ; Nghị định 330/2026/NĐ-CP quy định xử phạt. Với một đơn vị làm phần mềm, ba nghĩa vụ sau gắn trực tiếp với mã nguồn:
 
 | Nghĩa vụ | Căn cứ | Không làm thì |
 |---|---|---|
-| Lập hồ sơ đánh giá tác động xử lý dữ liệu (Mẫu 10), nộp trong 60 ngày kể từ khi bắt đầu xử lý | Luật 91 Điều 21; NĐ 356 Điều 19 | NĐ 330/2026 Điều 55 |
-| Dùng nền tảng ở nước ngoài để xử lý dữ liệu thu thập tại Việt Nam (gọi API AI, lưu đám mây…) là **chuyển dữ liệu xuyên biên giới**: lập hồ sơ Mẫu 09 | Luật 91 Điều 20 khoản 1 điểm c; NĐ 356 Điều 18 | Tối đa 5% doanh thu năm trước (Luật 91 Điều 8 khoản 4); NĐ 330 Điều 56 |
+| Lập hồ sơ đánh giá tác động xử lý dữ liệu (Mẫu 10), nộp trong 60 ngày kể từ khi bắt đầu xử lý; cơ quan thẩm định trong 11 ngày làm việc | Luật 91 Điều 21; NĐ 356 Điều 19 (sửa đổi bởi NĐ 392) | NĐ 330/2026 Điều 55 |
+| Dùng nền tảng ở nước ngoài để xử lý dữ liệu thu thập tại Việt Nam (gọi API AI, lưu đám mây…) là **chuyển dữ liệu xuyên biên giới**: lập hồ sơ Mẫu 09 | Luật 91 Điều 20 khoản 1 điểm c; NĐ 356 Điều 18 (sửa đổi bởi NĐ 392) | Tối đa 5% doanh thu năm trước (Luật 91 Điều 8 khoản 4); NĐ 330 Điều 56 |
 | Cập nhật hồ sơ khi phát sinh bên xử lý, bên thứ ba hoặc mục đích mới | NĐ 356 Điều 20 (sửa đổi bởi NĐ 392/2026) | NĐ 330 Điều 55 |
 
 Bên xử lý mới trong phần mềm thường đến từ một pull request thêm adapter OpenAI, Gemini hay WhatsApp. Người viết hồ sơ không đọc pull request, người viết pull request không đọc hồ sơ. Hồ sơ lỗi thời mà không ai biết.
@@ -46,7 +46,8 @@ vi-pdpl đọc mã nguồn để trả lời những câu hồ sơ hỏi, rồi 
 | **Chặn ở pull request** | `snapshot` → `diff` | Báo khi có bên xử lý mới ở nước ngoài, loại dữ liệu nhạy cảm mới, điểm thu thập nhạy cảm mới; nhận ra bảng đổi tên |
 | **Rà hồ sơ có sẵn** | `check-doc` | Đọc .docx / .md: thiếu nội dung nào của Điều 18 / 19, lệch mã nguồn chỗ nào, còn dẫn Nghị định 13 không, quá 6 tháng chưa cập nhật không |
 | **Xử lý sự cố** | `incident` | Việc phải làm theo vai trò và loại dữ liệu, đếm ngược 72 giờ, nội dung bắt buộc, bản nháp Mẫu 08 |
-| **Tra luật** | `law` | Nguyên văn điều khoản, nguồn, ngày đối chiếu |
+| **Tra luật** | `law` | Nguyên văn điều khoản, nguồn, ngày đối chiếu; tự dùng bản đang hiệu lực và cảnh báo khoản đã bị sửa đổi |
+| **Theo dõi văn bản mới** | `law --status` | Danh mục văn bản trong kho, lần tra văn bản mới gần nhất, nhắc khi quá hạn |
 
 ## Bắt đầu
 
@@ -103,12 +104,12 @@ vi-pdpl diff      examples/saas-mau --baseline examples/baseline-goc.json
 | `diff <dir>` | `so-sanh` | `--baseline f.json`, `--current f.json`, `--fail-on update\|review`, `--declaration f.json` |
 | `incident` | `su-co` | `--role controller\|joint\|processor\|third-party`, `--detected-at "dd/mm/yyyy hh:mm"`, `--data location,biometric,financial`, `--act`, `--affected`, `--impact`, `--measures`, `--declaration` |
 | `scan <path…>` | `quet` | `--ignore PD04,0900000000` |
-| `law [key]` | `luat` | `--search "<từ khóa>"` |
+| `law [key]` | `luat` | `--search "<từ khóa>"`, `--status` (tình trạng kho), `--fail-stale` (mã thoát 1 khi quá hạn tra văn bản mới), `--sources` (danh mục văn bản dạng JSON) |
 | `explain <rule>` | `giai-thich` | Giải thích một quy tắc của `scan` (vd `PD01`) |
 
 **Kiểu in.** Chạy trực tiếp trên terminal: gọn, có màu. Chuyển hướng ra tệp hay chạy trong CI: Markdown, dán được vào bình luận pull request. Chọn tay bằng `--format text|md|json`. Tắt màu: `NO_COLOR=1`.
 
-**Mã thoát** để dùng trong CI: `diff` trả 1 khi có thay đổi đạt mức `--fail-on`; `check-doc` khi hồ sơ thiếu mục hoặc lệch mã nguồn; `scan` khi có lỗi.
+**Mã thoát** để dùng trong CI: `diff` trả 1 khi có thay đổi đạt mức `--fail-on`; `check-doc` khi hồ sơ thiếu mục hoặc lệch mã nguồn; `scan` khi có lỗi; `law --status --fail-stale` khi quá hạn tra văn bản mới.
 
 ### Quy ước đặt tên
 
@@ -157,20 +158,55 @@ vi-pdpl không gửi gì ra mạng. Lệnh `scan` che giá trị tìm được (
 
 ## Kho điều khoản
 
-`src/law/*.json` là nguồn duy nhất cho mọi trích dẫn. Test chặn mục thiếu nguyên văn, nguồn hoặc ngày đối chiếu, và chặn mọi trích dẫn tới mục không có trong kho. Kho quá 90 ngày chưa đối chiếu thì CLI cảnh báo.
+`src/law/*.json` là nguồn duy nhất cho mọi trích dẫn: nguyên văn chép từ Công báo, mỗi mục ghi nguồn, ngày đối chiếu và cách kiểm (`kiemTra`). Test chặn mục thiếu nguyên văn, nguồn hoặc ngày đối chiếu, và chặn mọi trích dẫn tới mục không có trong kho.
 
-| Văn bản | Mục | Nguồn | Cách lấy |
+| Văn bản | Có trong kho | Nguồn | Cách kiểm |
 |---|---|---|---|
 | Luật 91/2025/QH15 | 39/39 điều | Công báo số 971–972 | Trích máy từ PDF có lớp chữ, so từng chữ với bản thứ hai |
-| Nghị định 356/2025/NĐ-CP | 42/42 điều + 9 mẫu | Công báo số 18 ngày 18/01/2026 | Trích máy. Mẫu 01a, 01b, 02a, 02b, 03a, 03b, 08, 09, 10 dựng thành cấu trúc ở `src/law/mau/`, nhãn kiểm hai chiều với văn bản gốc |
-| Nghị định 392/2026/NĐ-CP | Điều 42–49 (phần sửa NĐ 356) | Công báo số 566 ngày 30/10/2026 | Trích máy, đối chiếu ba cách. Sửa NĐ 356 Điều 17, 18, 19, 20, 25, 26 từ 15/11/2026; không thay mẫu biểu |
-| Nghị định 330/2026/NĐ-CP | 52/82 điều: Chương I (1–8), phần bảo vệ dữ liệu cá nhân (39–79), thi hành (80–82) | Bản PDF scan có chữ ký trên xaydungchinhsach.chinhphu.vn | Chép từ ảnh trang, soát lần hai độc lập (trường `kiemTra`). Điều 9–38 (an ninh mạng) ngoài phạm vi |
-
-**Văn bản mới.** Công cụ không tự biết khi có nghị định / thông tư mới. Ba lớp chặn: [`src/law/van-ban.json`](src/law/van-ban.json) ghi danh mục văn bản và **lần tra văn bản mới gần nhất**; khi quá 30 ngày, skill tự tra web trước khi soạn hồ sơ và báo rõ văn bản nào kho chưa có (không dùng bài báo thay nguyên văn); workflow [`law-freshness`](.github/workflows/law-freshness.yml) chạy ngày 1 hằng tháng, quá hạn thì mở issue nhắc. Xem tình trạng: `vi-pdpl law --status`.
-
-**Văn bản sửa đổi.** [`src/law/sua-doi.json`](src/law/sua-doi.json) ghi khoản nào bị văn bản nào sửa, từ ngày nào. Trích một khoản đã bị thay ⇒ công cụ tự dùng bản đang hiệu lực, ghi "(sửa đổi bởi …)"; mục gộp nhiều khoản mà chỉ một khoản bị sửa ⇒ giữ mục, ghi "sửa một phần" và in kèm khoản mới. Hồ sơ đã nộp trước 15/11/2026 vẫn theo NĐ 356 bản gốc (NĐ 392 Điều 49 khoản 3). Tình trạng kho: `vi-pdpl law --status`.
+| Nghị định 356/2025/NĐ-CP | 42/42 điều + 9 mẫu biểu | Công báo số 18 ngày 18/01/2026 | Trích máy. Mẫu 01a, 01b, 02a, 02b, 03a, 03b, 08, 09, 10 dựng thành cấu trúc ở `src/law/mau/`, nhãn kiểm hai chiều với văn bản gốc |
+| Nghị định 392/2026/NĐ-CP | Điều 42–49 (phần sửa NĐ 356) | Công báo số 566 ngày 30/10/2026 | Trích máy, đối chiếu ba cách. Các điều còn lại sửa nghị định khác, ngoài phạm vi |
+| Nghị định 330/2026/NĐ-CP | 52/82 điều: Chương I (1–8), phần dữ liệu cá nhân (39–79), thi hành (80–82) | Bản PDF scan có chữ ký trên xaydungchinhsach.chinhphu.vn | Chép từ ảnh trang, soát lần hai độc lập. Điều 9–38 (an ninh mạng) ngoài phạm vi |
 
 Lỗi in của bản gốc được giữ nguyên: "Webstie" ở Mẫu 09 / 10, hai ô lặp ở mục 3.2 Mẫu 10 (công cụ không đếm trùng).
+
+### Văn bản sửa đổi
+
+NĐ 392/2026 sửa NĐ 356 Điều 17, 18, 19, 20, 25, 26 từ 15/11/2026: nộp hồ sơ cho cơ quan thuộc Bộ Công an (hồ sơ đánh giá tác động xử lý qua Cổng dịch vụ công quốc gia), thẩm định trong 11 ngày làm việc, Công an tỉnh cùng thẩm định; không thay mẫu biểu. [`src/law/sua-doi.json`](src/law/sua-doi.json) ghi khoản nào bị văn bản nào sửa, từ ngày nào:
+
+- Trích một khoản đã bị thay ⇒ dùng bản đang hiệu lực, ghi "sửa đổi bởi NĐ 392".
+- Mục gộp nhiều khoản mà chỉ một khoản bị sửa ⇒ giữ mục, ghi "sửa một phần", in kèm khoản mới, không đánh rơi các khoản còn hiệu lực.
+- Hồ sơ đã tiếp nhận trước 15/11/2026 vẫn theo NĐ 356 bản gốc (NĐ 392 Điều 49 khoản 3).
+
+```text
+$ vi-pdpl law ND356.dgtd-xu-ly.noi-nop-thoi-han
+Nghị định 356/2025/NĐ-CP, Điều 19, khoản 1, 4, 5, 6 — …
+⚠ Điều 19, khoản 4 đã được sửa đổi từ 2026-11-15 theo Nghị định 392/2026/NĐ-CP, Điều 44
+  Bản đang hiệu lực (ND356-392.dgtd-xu-ly.noi-nop): 4. Hồ sơ đánh giá tác động …
+```
+
+### Theo dõi văn bản mới
+
+Công cụ không tự biết khi có nghị định hay thông tư mới; lần tìm hiểu đầu tiên đã sót đúng NĐ 392. Ba lớp chặn:
+
+| Lớp | Làm gì |
+|---|---|
+| [`src/law/van-ban.json`](src/law/van-ban.json) | Danh mục văn bản (số hiệu, ban hành, hiệu lực, trạng thái, kho có gì) và **lần tra văn bản mới gần nhất**; hạn tra lại 30 ngày. Quá hạn ⇒ mọi báo cáo có dòng cảnh báo |
+| Skill | Quá hạn ⇒ tra web văn bản ban hành sau lần tra gần nhất, trước khi soạn hồ sơ hay trả lời về luật; thấy văn bản kho chưa có thì báo ngay đầu câu trả lời. Không dùng bài báo thay nguyên văn, không tự sửa kho |
+| Workflow [`law-freshness`](.github/workflows/law-freshness.yml) | Ngày 1 hằng tháng; quá hạn ⇒ mở issue nhắc (không mở trùng) |
+
+```text
+$ vi-pdpl law --status
+Danh mục văn bản
+  91/2025/QH15       còn hiệu lực               hiệu lực 2026-01-01 · kho: toàn văn
+  356/2025/NĐ-CP     còn hiệu lực, đã sửa đổi   hiệu lực 2026-01-01 · kho: toàn văn
+  330/2026/NĐ-CP     còn hiệu lực               hiệu lực 2026-08-19 · kho: một phần
+  392/2026/NĐ-CP     còn hiệu lực               hiệu lực 2026-11-15 · kho: một phần
+  13/2023/NĐ-CP      hết hiệu lực               hiệu lực 2023-07-01 → 2026-01-01 · kho: không có
+
+✓ Tra văn bản mới gần nhất: 2026-12-09 (0 ngày trước, hạn tra lại 30 ngày)
+```
+
+Có văn bản mới: chép nguyên văn từ Công báo vào `src/law/`, khoản sửa đổi ghi vào `sua-doi.json` (không sửa mục cũ), thêm vào danh mục `van-ban.json`, rồi ghi ngày tra vào `traVanBanMoi`, kể cả khi không thấy gì.
 
 ## Độ chính xác
 
@@ -193,7 +229,7 @@ Bộ phân loại dựa trên tên cột, tên trường và mô tả trong mã.
 - **Không biết dữ liệu lúc chạy.** `ai-trace` khoanh vùng mã cần đọc; người dùng gõ gì vào chat, tải ảnh gì lên thì chỉ log thật mới cho biết.
 - **Mọi phân loại là gợi ý theo tên.** Cột `CustomerName` của doanh nghiệp không phải họ tên cá nhân; người phụ trách xác nhận từng dòng.
 - **Nơi xử lý của nhà cung cấp** lấy theo công bố chung; dịch vụ "tùy vùng" (Azure, GCP, AWS) phải ghi vùng thực tế.
-- Kho luật dừng ở ngày đối chiếu ghi trong từng mục. Công cụ không tự biết văn bản mới ban hành: trước mỗi đợt lập hồ sơ, chạy `vi-pdpl law --status` và tìm văn bản sửa đổi / hướng dẫn mới ban hành sau ngày đối chiếu.
+- **Kho luật dừng ở lần tra văn bản mới gần nhất.** Công cụ nhắc khi quá hạn và skill tra web, nhưng không tự cập nhật kho: văn bản mới phải được người chép nguyên văn từ Công báo vào kho.
 
 ## Miễn trừ trách nhiệm
 
@@ -208,7 +244,9 @@ npm run demo      # dựng lại docs/demo.svg từ kết quả chạy thật
 
 | Thư mục | Nội dung |
 |---|---|
-| `src/law/` | Kho điều khoản và biểu mẫu (JSON), `index.js` nạp và tra cứu |
+| `src/law/` | Kho điều khoản và biểu mẫu (JSON), `index.js` nạp, tra cứu và áp văn bản sửa đổi |
+| `src/law/sua-doi.json`, `src/law/van-ban.json` | Bảng sửa đổi (khoản cũ → mới, ngày hiệu lực) và danh mục văn bản + lần tra văn bản mới |
+| `.github/workflows/law-freshness.yml` | Nhắc tra văn bản mới hằng tháng |
 | `src/cli-names.js` | Tên lệnh, cờ, giá trị chuẩn và bí danh |
 | `src/inventory.js`, `src/orm.js` | Bộ phân loại cột (nguồn duy nhất) và các bộ đọc mô hình dữ liệu |
 | `src/providers.js` | Danh mục nhà cung cấp dịch vụ bên ngoài |
@@ -217,7 +255,7 @@ npm run demo      # dựng lại docs/demo.svg từ kết quả chạy thật
 | `skills/vi-pdpl/SKILL.md` | Hướng dẫn cho agent |
 | `docs/PHAN-TICH.md` | Thiết kế, quyết định, rủi ro |
 
-Thêm nhà cung cấp hoặc quy tắc phân loại: sửa đúng tệp nguồn duy nhất, thêm test cho cả ca đúng lẫn ca dễ báo nhầm. Thêm lệnh hay cờ: khai tên chuẩn tiếng Anh và bí danh tiếng Việt trong `src/cli-names.js`. Thêm điều khoản: chép nguyên văn từ Công báo, điền `nguon`, `doiChieu`, `kiemTra`; không điền số điều theo trí nhớ. Quy ước cho agent ở [AGENTS.md](AGENTS.md).
+Thêm nhà cung cấp hoặc quy tắc phân loại: sửa đúng tệp nguồn duy nhất, thêm test cho cả ca đúng lẫn ca dễ báo nhầm. Thêm lệnh hay cờ: khai tên chuẩn tiếng Anh và bí danh tiếng Việt trong `src/cli-names.js`. Thêm điều khoản: chép nguyên văn từ Công báo, điền `nguon`, `doiChieu`, `kiemTra`; không điền số điều theo trí nhớ. Văn bản sửa đổi: ghi vào `sua-doi.json`, không sửa mục cũ. Quy ước cho agent ở [AGENTS.md](AGENTS.md); lịch sử phiên bản ở [CHANGELOG.md](CHANGELOG.md).
 
 ## Giấy phép
 

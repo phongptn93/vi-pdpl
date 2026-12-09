@@ -25,7 +25,8 @@
     "templates",
     "README.md",
     "LICENSE",
-    "docs"
+    "docs",
+    "CHANGELOG.md"
   ],
   "repository": {
     "type": "git",
