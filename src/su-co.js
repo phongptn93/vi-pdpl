@@ -8,7 +8,7 @@
 //   Dữ liệu vị trí / sinh trắc ⇒ báo chủ thể ≤ 72 giờ, lưu hồ sơ ≥ 5 năm (NĐ 356 Đ29).
 //   Lĩnh vực tài chính, ngân hàng, thông tin tín dụng ⇒ báo cơ quan VÀ chủ thể ≤ 72 giờ (NĐ 356 Đ8 k3).
 // Điều kiện "có thể gây tổn hại…" của Đ23 k1 là phán đoán của người phụ trách — công cụ không tự quyết.
-import { cite, LAW } from './law/index.js';
+import { cite, LAW, current } from './law/index.js';
 import { renderForm, orgFiller } from './forms.js';
 
 export const VAI_TRO = ['kiem-soat', 'kiem-soat-va-xu-ly', 'xu-ly', 'ben-thu-ba'];
@@ -26,7 +26,7 @@ function conLai(deadline, now) {
 
 /** Tách các điểm a), b)… của nguyên văn một khoản (dùng làm danh mục nội dung bắt buộc). */
 function points(key, khoan) {
-  const t = LAW[key]?.nguyenVan ?? '';
+  const t = LAW[current(key)]?.nguyenVan ?? ''; // bản đang hiệu lực
   const start = khoan ? t.indexOf(`${khoan}. `) : 0;
   const lines = t.slice(Math.max(0, start)).split('\n');
   const out = [];

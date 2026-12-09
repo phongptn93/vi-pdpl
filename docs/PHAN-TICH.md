@@ -11,8 +11,9 @@ Nghị định 13/2023/NĐ-CP **hết hiệu lực từ 01/01/2026**. Công cụ
 | Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 | Luật gốc; phạt tối đa 5% doanh thu năm trước (chuyển dữ liệu xuyên biên giới), 10 lần khoản thu (mua bán dữ liệu), 03 tỷ đồng (vi phạm khác) — Điều 8 | 01/01/2026 |
 | Nghị định 356/2025/NĐ-CP | Danh mục dữ liệu cơ bản (Điều 3), nhạy cảm (Điều 4); hồ sơ đánh giá tác động (Điều 18, 19, 20); thông báo vi phạm (Điều 28, 29); 13 mẫu biểu | 01/01/2026 |
 | Nghị định 330/2026/NĐ-CP | Xử phạt vi phạm hành chính về an ninh mạng và bảo vệ dữ liệu cá nhân | 19/08/2026 |
+| Nghị định 392/2026/NĐ-CP | Sửa NĐ 356 Điều 17, 18, 19, 20, 25, 26: nộp hồ sơ qua Bộ Công an / Cổng DVC, thẩm định 11 ngày làm việc, Công an tỉnh cùng thẩm định; hồ sơ nộp trước vẫn theo NĐ 356 | 15/11/2026 |
 
-Khung pháp lý đổi ba lần trong 8 tháng. Vì vậy mỗi mục trong kho có ngày đối chiếu, và CLI cảnh báo khi kho quá 90 ngày chưa đối chiếu.
+Khung pháp lý đổi bốn lần trong 11 tháng. Vì vậy mỗi mục trong kho có ngày đối chiếu, văn bản sửa đổi được ghi thành bảng ánh xạ (`src/law/sua-doi.json`) để trích dẫn tự dùng bản đang hiệu lực, và `law --status` cho thấy kho đang có những gì. Bài học: lần tìm hiểu đầu tiên đã bỏ sót NĐ 392 — công cụ không tự biết văn bản mới, phải tra định kỳ.
 
 ## 2. Bài toán
 

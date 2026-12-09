@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Phong Pham
 // Kiểu in cho terminal: gọn trong 80 cột, có màu, không bảng Markdown, không emoji (emoji làm lệch cột).
 // Màu: tắt khi NO_COLOR; bật ép khi FORCE_COLOR; mặc định theo stdout có phải terminal không.
-import { LAW } from './law/index.js';
+import { LAW, resolve } from './law/index.js';
 
 const useColor = () => !process.env.NO_COLOR && (!!process.env.FORCE_COLOR || !!process.stdout.isTTY);
 const sgr = (code) => (s) => (useColor() ? `\x1b[${code}m${s}\x1b[0m` : String(s));
@@ -42,12 +42,16 @@ const SHORT_VB = [[/^Luật 91\/2025\/QH15$/, 'Luật 91'], [/^Nghị định (\
 
 /** Trích dẫn rút gọn cho terminal: "Luật 91/2025/QH15, Điều 20, khoản 1" ⇒ "Luật 91 Đ20 k1". */
 export function citeShort(key) {
-  const l = LAW[key];
-  if (!l) return key;
-  let vb = l.vanBan;
+  if (!LAW[key]) return key;
+  const r = resolve(key);
+  const l = r.entry;
+  // "Nghị định 356/2025/NĐ-CP (sửa đổi bởi Nghị định 392/2026/NĐ-CP)" ⇒ "NĐ 356 … (sđ NĐ 392)"
+  const amendedBy = /\(sửa đổi bởi Nghị định (\d+)\/\d+\/NĐ-CP\)/.exec(l.vanBan)?.[1];
+  let vb = l.vanBan.replace(/\s*\(sửa đổi bởi.*\)$/, '');
   for (const [re, to] of SHORT_VB) vb = vb.replace(re, to);
-  const dieu = l.dieu.replace(/Điều\s+(\d+)/g, 'Đ$1').replace(/khoản\s+/g, 'k').replace(/,\s*/g, ' ').replace(/\s+k(\d+)\s+k(\d+)/, ' k$1–$2');
-  return `${vb} ${dieu}`.trim();
+  const note = amendedBy ? ` (sđ NĐ ${amendedBy})` : r.partial.length ? ' (đã sửa một phần)' : r.repealed ? ' (đã bãi bỏ)' : '';
+  const d = l.dieu.replace(/Điều\s+(\d+)/g, 'Đ$1').replace(/khoản\s+/g, 'k').replace(/,\s*/g, ' ').replace(/\s+k(\d+)\s+k(\d+)/, ' k$1–$2');
+  return `${vb} ${d}`.trim() + note;
 }
 
 /** Gộp các trích dẫn cùng văn bản: ["NĐ 356 Đ20", "NĐ 356 Đ18"] ⇒ "NĐ 356 Đ20, Đ18". */

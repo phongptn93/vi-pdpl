@@ -7,7 +7,7 @@ Biết hệ thống lưu dữ liệu cá nhân gì, gửi đi đâu, pull reques
 
 ![Node](https://img.shields.io/badge/node-%E2%89%A518.17-339933)
 ![Phụ thuộc](https://img.shields.io/badge/ph%E1%BB%A5%20thu%E1%BB%99c-0-blue)
-![Kho luật](https://img.shields.io/badge/kho%20lu%E1%BA%ADt-94%20m%E1%BB%A5c%20%C2%B7%209%20m%E1%BA%ABu-orange)
+![Kho luật](https://img.shields.io/badge/kho%20lu%E1%BA%ADt-217%20m%E1%BB%A5c%20%C2%B7%209%20m%E1%BA%ABu-orange)
 [![Giấy phép](https://img.shields.io/badge/gi%E1%BA%A5y%20ph%C3%A9p-MIT-green)](LICENSE)
 
 [Bắt đầu](#bắt-đầu) · [Quy trình](#quy-trình-đề-xuất) · [Lệnh](#lệnh) · [CI](#chặn-ở-pull-request) · [Kho luật](#kho-điều-khoản) · [Giới hạn](#giới-hạn)
@@ -28,7 +28,7 @@ Từ 01/01/2026, Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và N
 |---|---|---|
 | Lập hồ sơ đánh giá tác động xử lý dữ liệu (Mẫu 10), nộp trong 60 ngày kể từ khi bắt đầu xử lý | Luật 91 Điều 21; NĐ 356 Điều 19 | NĐ 330/2026 Điều 55 |
 | Dùng nền tảng ở nước ngoài để xử lý dữ liệu thu thập tại Việt Nam (gọi API AI, lưu đám mây…) là **chuyển dữ liệu xuyên biên giới**: lập hồ sơ Mẫu 09 | Luật 91 Điều 20 khoản 1 điểm c; NĐ 356 Điều 18 | Tối đa 5% doanh thu năm trước (Luật 91 Điều 8 khoản 4); NĐ 330 Điều 56 |
-| Cập nhật hồ sơ khi phát sinh bên xử lý, bên thứ ba hoặc mục đích mới | NĐ 356 Điều 20 | NĐ 330 Điều 55 |
+| Cập nhật hồ sơ khi phát sinh bên xử lý, bên thứ ba hoặc mục đích mới | NĐ 356 Điều 20 (sửa đổi bởi NĐ 392/2026) | NĐ 330 Điều 55 |
 
 Bên xử lý mới trong phần mềm thường đến từ một pull request thêm adapter OpenAI, Gemini hay WhatsApp. Người viết hồ sơ không đọc pull request, người viết pull request không đọc hồ sơ. Hồ sơ lỗi thời mà không ai biết.
 
@@ -161,9 +161,12 @@ vi-pdpl không gửi gì ra mạng. Lệnh `scan` che giá trị tìm được (
 
 | Văn bản | Mục | Nguồn | Cách lấy |
 |---|---|---|---|
-| Luật 91/2025/QH15 | 64 | Công báo số 971–972 | Trích máy từ PDF có lớp chữ, so từng chữ với bản thứ hai |
-| Nghị định 356/2025/NĐ-CP | 18 + 9 mẫu | Công báo số 18 ngày 18/01/2026 | Trích máy. Mẫu 01a, 01b, 02a, 02b, 03a, 03b, 08, 09, 10 dựng thành cấu trúc ở `src/law/mau/`, nhãn kiểm hai chiều với văn bản gốc |
-| Nghị định 330/2026/NĐ-CP | 12 | Bản PDF scan có chữ ký trên xaydungchinhsach.chinhphu.vn | Chép từ ảnh trang. 9 điều đã soát lần hai độc lập; Điều 53, 54, 70 mới tự soát (trường `kiemTra`) |
+| Luật 91/2025/QH15 | 39/39 điều | Công báo số 971–972 | Trích máy từ PDF có lớp chữ, so từng chữ với bản thứ hai |
+| Nghị định 356/2025/NĐ-CP | 42/42 điều + 9 mẫu | Công báo số 18 ngày 18/01/2026 | Trích máy. Mẫu 01a, 01b, 02a, 02b, 03a, 03b, 08, 09, 10 dựng thành cấu trúc ở `src/law/mau/`, nhãn kiểm hai chiều với văn bản gốc |
+| Nghị định 392/2026/NĐ-CP | Điều 42–49 (phần sửa NĐ 356) | Công báo số 566 ngày 30/10/2026 | Trích máy, đối chiếu ba cách. Sửa NĐ 356 Điều 17, 18, 19, 20, 25, 26 từ 15/11/2026; không thay mẫu biểu |
+| Nghị định 330/2026/NĐ-CP | 52/82 điều: Chương I (1–8), phần bảo vệ dữ liệu cá nhân (39–79), thi hành (80–82) | Bản PDF scan có chữ ký trên xaydungchinhsach.chinhphu.vn | Chép từ ảnh trang, soát lần hai độc lập (trường `kiemTra`). Điều 9–38 (an ninh mạng) ngoài phạm vi |
+
+**Văn bản sửa đổi.** [`src/law/sua-doi.json`](src/law/sua-doi.json) ghi khoản nào bị văn bản nào sửa, từ ngày nào. Trích một khoản đã bị thay ⇒ công cụ tự dùng bản đang hiệu lực, ghi "(sửa đổi bởi …)"; mục gộp nhiều khoản mà chỉ một khoản bị sửa ⇒ giữ mục, ghi "sửa một phần" và in kèm khoản mới. Hồ sơ đã nộp trước 15/11/2026 vẫn theo NĐ 356 bản gốc (NĐ 392 Điều 49 khoản 3). Tình trạng kho: `vi-pdpl law --status`.
 
 Lỗi in của bản gốc được giữ nguyên: "Webstie" ở Mẫu 09 / 10, hai ô lặp ở mục 3.2 Mẫu 10 (công cụ không đếm trùng).
 
@@ -188,7 +191,7 @@ Bộ phân loại dựa trên tên cột, tên trường và mô tả trong mã.
 - **Không biết dữ liệu lúc chạy.** `ai-trace` khoanh vùng mã cần đọc; người dùng gõ gì vào chat, tải ảnh gì lên thì chỉ log thật mới cho biết.
 - **Mọi phân loại là gợi ý theo tên.** Cột `CustomerName` của doanh nghiệp không phải họ tên cá nhân; người phụ trách xác nhận từng dòng.
 - **Nơi xử lý của nhà cung cấp** lấy theo công bố chung; dịch vụ "tùy vùng" (Azure, GCP, AWS) phải ghi vùng thực tế.
-- Kho luật dừng ở ngày đối chiếu ghi trong từng mục. Văn bản sửa đổi sau đó chưa có.
+- Kho luật dừng ở ngày đối chiếu ghi trong từng mục. Công cụ không tự biết văn bản mới ban hành: trước mỗi đợt lập hồ sơ, chạy `vi-pdpl law --status` và tìm văn bản sửa đổi / hướng dẫn mới ban hành sau ngày đối chiếu.
 
 ## Miễn trừ trách nhiệm
 

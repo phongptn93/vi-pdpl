@@ -9,7 +9,7 @@
   <text x="22" y="75" xml:space="preserve"><tspan fill="#e6edf3" font-weight="700">vi-pdpl diff</tspan><tspan fill="#e6edf3"> </tspan><tspan fill="#8b949e">· so với examples/baseline-goc.json</tspan></text>
   <text x="22" y="96" xml:space="preserve"></text>
   <text x="22" y="117" xml:space="preserve"><tspan fill="#ff7b72" font-weight="700">× cập nhật hồ sơ</tspan><tspan fill="#e6edf3">  Thêm bên xử lý / bên thứ ba: OpenAI API (Hoa Kỳ) — dùng ở Api/Ai</tspan></text>
-  <text x="22" y="138" xml:space="preserve"><tspan fill="#e6edf3">                  </tspan><tspan fill="#8b949e">NĐ 356 Đ20, Đ18 · Luật 91 Đ20 k1</tspan></text>
+  <text x="22" y="138" xml:space="preserve"><tspan fill="#e6edf3">                  </tspan><tspan fill="#8b949e">NĐ 356 Đ20 (đã sửa một phần), Đ18 (đã sửa một phần) · Luật 91 Đ20 k1</tspan></text>
   <text x="22" y="159" xml:space="preserve"><tspan fill="#ff7b72" font-weight="700">× cập nhật hồ sơ</tspan><tspan fill="#e6edf3">  Loại dữ liệu nhạy cảm mới (điểm h: Vị trí qua dịch vụ định vị):</tspan></text>
   <text x="22" y="180" xml:space="preserve"><tspan fill="#e6edf3">                  Api.Device.Latitude, Api.Device.Longitude</tspan></text>
   <text x="22" y="201" xml:space="preserve"><tspan fill="#e6edf3">                  </tspan><tspan fill="#8b949e">NĐ 356 Đ4, Đ19 k2–3</tspan></text>
@@ -17,8 +17,8 @@
   <text x="22" y="243" xml:space="preserve"><tspan fill="#e6edf3">                  </tspan><tspan fill="#8b949e">NĐ 356 Đ19 k2–3</tspan></text>
   <text x="22" y="264" xml:space="preserve"></text>
   <text x="22" y="285" xml:space="preserve"><tspan fill="#e6edf3" font-weight="700">2</tspan><tspan fill="#e6edf3"> phải đưa vào hồ sơ · </tspan><tspan fill="#e6edf3" font-weight="700">0</tspan><tspan fill="#e6edf3"> cần xem · </tspan><tspan fill="#e6edf3" font-weight="700">1</tspan><tspan fill="#e6edf3"> ghi nhận   </tspan><tspan fill="#ff7b72" font-weight="700">→ chặn PR (exit 1)</tspan></text>
-  <text x="22" y="306" xml:space="preserve"><tspan fill="#8b949e">Ghi vào lần cập nhật hồ sơ (NĐ 356 Đ20, Mẫu 03a), rồi chạy `vi-pdpl snapshot`</tspan></text>
-  <text x="22" y="327" xml:space="preserve"><tspan fill="#8b949e">trong chính PR này.</tspan></text>
+  <text x="22" y="306" xml:space="preserve"><tspan fill="#8b949e">Ghi vào lần cập nhật hồ sơ (NĐ 356 Đ20 (đã sửa một phần), Mẫu 03a), rồi chạy</tspan></text>
+  <text x="22" y="327" xml:space="preserve"><tspan fill="#8b949e">`vi-pdpl snapshot` trong chính PR này.</tspan></text>
   <text x="22" y="348" xml:space="preserve"></text>
   <text x="22" y="369" xml:space="preserve"><tspan fill="#3fb950">$</tspan><tspan fill="#e6edf3"> </tspan><tspan fill="#e6edf3" font-weight="700">vi-pdpl ai-trace examples/saas-mau</tspan></text>
   <text x="22" y="390" xml:space="preserve"><tspan fill="#e6edf3" font-weight="700">vi-pdpl ai-trace</tspan><tspan fill="#e6edf3"> </tspan><tspan fill="#8b949e">· examples/saas-mau</tspan></text>

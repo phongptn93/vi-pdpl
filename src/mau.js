@@ -3,14 +3,28 @@
 // In hồ sơ theo ĐÚNG bố cục Mẫu 09 / Mẫu 10 Phụ lục NĐ 356 (src/law/mau/*.json, nhãn nguyên văn Công báo).
 // Máy điền: thông tin tổ chức (khai báo), ô tích loại dữ liệu 3.1 / 3.2 (mã nguồn, kèm bằng chứng),
 // luồng dữ liệu, bên xử lý / bên nhận (Phần B). Còn lại: [CẦN BỔ SUNG] + hướng dẫn nguyên văn của mẫu.
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { filled } from './khai-bao.js';
 import { flowDiagram } from './ho-so.js';
+import { AMENDMENTS } from './law/index.js';
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), 'law', 'mau');
-export const loadMau = (so) => JSON.parse(readFileSync(join(DIR, `ND356-mau-${so}.json`), 'utf8'));
+/**
+ * Nạp mẫu biểu đang hiệu lực: nếu văn bản sửa đổi thay mẫu (sua-doi.json: cu "mau:03a" → moi "mau392:03a")
+ * và đã tới ngày hiệu lực thì dùng mẫu mới `ND392-mau-03a.json`.
+ */
+export function loadMau(so, ngay = new Date()) {
+  const day = ngay.toISOString().slice(0, 10);
+  const rep = AMENDMENTS.find((a) => a.cu === `mau:${so}` && a.moi && (!a.hieuLucTu || a.hieuLucTu <= day));
+  if (rep) {
+    const [, nd, s] = /^mau(\d+):(.+)$/.exec(rep.moi) ?? [];
+    const f = join(DIR, `ND${nd}-mau-${s}.json`);
+    if (nd && existsSync(f)) return JSON.parse(readFileSync(f, 'utf8'));
+  }
+  return JSON.parse(readFileSync(join(DIR, `ND356-mau-${so}.json`), 'utf8'));
+}
 
 const TODO = '**[CẦN BỔ SUNG]**';
 const ON = '☑';

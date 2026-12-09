@@ -4,7 +4,7 @@
 //
 // Khung mục = nguyên văn các điểm của NĐ 356 Điều 19 khoản 3 (xử lý) / Điều 18 khoản 3 (xuyên biên giới),
 // lấy thẳng từ kho để không lệch chữ. Mẫu trình bày chính thức (Mẫu 09 / Mẫu 10) chưa có trong kho.
-import { LAW, cite } from './law/index.js';
+import { LAW, cite, current } from './law/index.js';
 import { filled } from './khai-bao.js';
 
 const LOAI = {
@@ -14,7 +14,7 @@ const LOAI = {
 
 /** Tách các điểm a), b)… của khoản bắt đầu bằng `khoan` trong nguyên văn. */
 export function lawPoints(key, khoan) {
-  const text = LAW[key]?.nguyenVan ?? '';
+  const text = LAW[current(key)]?.nguyenVan ?? ''; // bản đang hiệu lực (đã áp văn bản sửa đổi)
   const start = text.indexOf(`\n${khoan} `) >= 0 ? text.indexOf(`\n${khoan} `) + 1 : text.indexOf(`${khoan} `);
   if (start < 0) return [];
   return text.slice(start).split('\n').slice(1)

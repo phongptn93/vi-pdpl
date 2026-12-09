@@ -12,7 +12,7 @@ import { renderMau } from '../src/mau.js';
 import { scanText } from '../src/scan.js';
 import { walk, unreadable } from '../src/files.js';
 import { DETECTORS } from '../src/detectors.js';
-import { LAW, lawStatus, cite, searchLaw } from '../src/law/index.js';
+import { LAW, lawStatus, cite, searchLaw, resolve, AMENDMENTS } from '../src/law/index.js';
 import { inventory, summarize } from '../src/inventory.js';
 import { flows } from '../src/flows.js';
 import { c, pad, wrap, paint, SYM, citeShort, citeList, outputMode } from '../src/term.js';
@@ -42,6 +42,7 @@ function lawFooter() {
   const lines = [`Kho điều khoản: ${st.total} mục (${st.vanBan.join(', ')}).`];
   if (unreadable.length) lines.unshift(`⚠ ${unreadable.length} tệp không đọc được, đã bỏ qua (vd ${unreadable[0].file} — ${unreadable[0].code}).\n`);
   if (st.unverified) lines.push(`⚠ ${st.unverified} mục chưa soát lại sau khi chép (xem trường kiemTra).`);
+  if (st.amended) lines.push(`(${st.amended} mục đã có văn bản sửa đổi — trích dẫn tự dùng bản đang hiệu lực.)`);
   if (st.stale) lines.push(`⚠ Kho đối chiếu lần cuối ${st.oldest}, quá 90 ngày — kiểm tra văn bản mới.`);
   return lines.join(' ');
 }
@@ -123,15 +124,53 @@ function cmdFlows() {
   console.log(`\n${lawFooter()}`);
 }
 
+/** Tình trạng kho theo từng văn bản: số mục, số điều, đối chiếu, chưa soát, sửa đổi đã áp. */
+function printLawStatus() {
+  const byDoc = new Map();
+  for (const l of Object.values(LAW)) {
+    const vb = l.vanBan.replace(/\s*\(sửa đổi bởi.*\)$/, '');
+    if (!byDoc.has(vb)) byDoc.set(vb, []);
+    byDoc.get(vb).push(l);
+  }
+  console.log(`${c.bold('Kho điều khoản')}\n`);
+  for (const [vb, list] of byDoc) {
+    const dieu = new Set(list.map((l) => /^Điều (\d+)/.exec(l.dieu)?.[1]).filter(Boolean));
+    const unv = list.filter((l) => /^chep-tay/.test(l.kiemTra ?? '')).length;
+    const dates = list.map((l) => l.doiChieu).sort();
+    console.log(`  ${pad(c.cyan(vb), 46)} ${pad(`${list.length} mục`, 9)} ${pad(`${dieu.size} điều`, 9)} đối chiếu ${dates[0]}${unv ? c.yellow(`  · ${unv} chưa soát`) : ''}`);
+  }
+  const applied = new Map();
+  for (const a of AMENDMENTS) applied.set(a.canCu?.split('.')[0], (applied.get(a.canCu?.split('.')[0]) ?? 0) + 1);
+  if (applied.size) {
+    console.log(`\n${c.bold('Văn bản sửa đổi đã áp')}`);
+    for (const [doc, n] of applied) console.log(`  ${doc}: ${n} thay đổi (sua-doi.json)`);
+  }
+  console.log(c.gray('\nKho không tự biết văn bản mới ban hành. Trước mỗi đợt lập hồ sơ: tìm văn bản sửa đổi / hướng dẫn mới'));
+  console.log(c.gray('của Luật 91/2025/QH15 và các nghị định trên, đối chiếu ngày ban hành với ngày đối chiếu ở trên.'));
+}
+
 function cmdLaw() {
   const q = flag('--search');
   if (q) {
     for (const l of searchLaw(q)) console.log(`${l.key}\t${l.vanBan}, ${l.dieu} — ${l.tieuDe}`);
     return;
   }
-  const l = LAW[args[1]];
-  if (!l) { for (const k of Object.keys(LAW)) console.log(k); return; }
+  if (args.includes('--status')) return printLawStatus();
+  const key = positional()[0];
+  if (!LAW[key]) { for (const k of Object.keys(LAW)) console.log(k); return; }
+  const r = resolve(key);
+  const l = r.entry;
+  if (r.superseded) {
+    const old = LAW[key];
+    console.log(`⚠ ${old.vanBan}, ${old.dieu} đã được sửa đổi — in bản đang hiệu lực (${l.key}). Hồ sơ đã nộp trước ngày sửa đổi có hiệu lực theo điều khoản chuyển tiếp của văn bản sửa đổi.\n`);
+  }
+  if (r.repealed) console.log(`⚠ ${l.vanBan}, ${l.dieu} đã bị bãi bỏ.\n`);
   console.log(`${l.vanBan}, ${l.dieu} — ${l.tieuDe}\n\n${l.nguyenVan}\n\nNguồn: ${l.nguon}\nĐối chiếu: ${l.doiChieu} · ${l.kiemTra ?? ''}`);
+  for (const a of r.partial) {
+    console.log(`\n⚠ ${a.cuDieu ?? 'Một phần'} đã ${a.loai === 'bo-sung' ? 'được bổ sung' : 'được sửa đổi'} từ ${a.hieuLucTu ?? '?'} theo ${cite(a.canCu)}${a.ghiChu ? ` — ${a.ghiChu}` : ''}`);
+    const m = a.moi && LAW[a.moi];
+    if (m) console.log(`  Bản đang hiệu lực (${m.key}):\n  ${m.nguyenVan.replace(/\n/g, '\n  ')}`);
+  }
 }
 
 function cmdExplain() {
