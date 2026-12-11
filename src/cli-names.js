@@ -9,6 +9,7 @@
 
 /** Lệnh chuẩn → bí danh tiếng Việt. */
 export const COMMANDS = {
+  audit: ['tong-hop'],
   inventory: ['danh-muc'],
   collect: ['thu-thap'],
   flows: ['luong'],
@@ -50,10 +51,11 @@ export const FLAGS = {
   status: ['tinh-trang'],
   sources: ['van-ban'],
   'fail-stale': [],
+  final: ['ban-nop'],
 };
 
 /** Cờ không nhận giá trị. */
-export const BOOLEAN_FLAGS = new Set(['cover-letter', 'status', 'sources', 'fail-stale']);
+export const BOOLEAN_FLAGS = new Set(['cover-letter', 'status', 'sources', 'fail-stale', 'final']);
 
 /** Giá trị tiếng Anh → giá trị nội bộ (tiếng Việt). Giá trị tiếng Việt cũ vẫn được nhận nguyên. */
 export const VALUES = {

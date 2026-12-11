@@ -30,6 +30,7 @@ Kho không tự biết văn bản mới ban hành (đã từng sót NĐ 392 sử
 
 | Người dùng hỏi | Lệnh |
 |---|---|
+| **Muốn có cái nhìn tổng thể: việc gì phải làm trước, phạt bao nhiêu, cần hồ sơ gì** | `audit <thư-mục-backend> [--frontend <thư-mục>]` rồi đọc kết quả; `--out bao-cao.docx` để gửi |
 | Hệ thống lưu dữ liệu cá nhân gì, cột nào nhạy cảm, lập danh mục dữ liệu | `inventory <thư-mục-backend>` |
 | Có gửi dữ liệu ra nước ngoài không, dùng AI / Zalo / cloud có sao không | `flows <thư-mục> --internal <tên-miền-công-ty>` |
 | Có lộ CCCD, số điện thoại, token trong code / log không | `scan <đường-dẫn>` |
@@ -50,6 +51,12 @@ Kho không tự biết văn bản mới ban hành (đã từng sót NĐ 392 sử
 Mẫu 10 mục 5 (lưu trữ) / 6 (xóa, hủy): ô chính sách vẫn là `[CẦN BỔ SUNG]` (người khai viết); dưới đó là đoạn *"Theo mã nguồn (máy đọc, cần xác nhận)"* lấy từ `retention` — bằng chứng, không thay chính sách.
 
 **`--out x.docx`**: văn bản Word để nộp — khổ A4, Times New Roman 13, lề theo NĐ 30/2020; mẫu thông báo có quốc hiệu, tiêu ngữ, kính gửi, khối ký (Mẫu 09 / 10 gốc không có khối ký thì không thêm); bỏ ghi chú soạn thảo; ô `[CẦN BỔ SUNG]` tô vàng; sơ đồ luồng thành bảng "Từ | Đến". Nhắc người dùng: người có thẩm quyền đọc lại, điền ô vàng, ký trước khi nộp.
+
+**audit**: gom `inventory`, `flows`, `hosting`, `ai-trace`, `retention` thành danh sách việc theo mức ưu tiên. Mức phạt chép từ NĐ 330/2026 (tổ chức; cá nhân một nửa), là mức khi cơ quan xác định vi phạm, **không** nói "đã vi phạm". Trả lời người dùng: nêu 3 việc mức Cao trước, kèm căn cứ, rồi hỏi họ muốn làm việc nào. Phạt % doanh thu chỉ khi vừa thiếu hồ sơ chuyển dữ liệu vừa có lộ, mất; nguyên tắc cộng dồn nhiều hành vi thì hỏi pháp chế.
+
+**flows / hạ tầng**: ngoài dịch vụ gọi qua URL, `flows` đọc vùng đám mây trong cấu hình triển khai (vd `asia-southeast1` = Singapore ⇒ dữ liệu đặt ngoài lãnh thổ) và máy chủ SMTP khai trong cấu hình. Mã có gửi email mà không thấy máy chủ ⇒ hỏi vận hành, đừng đoán nhà cung cấp.
+
+**--final**: `dpia … --out hs.docx --final` cho bản nộp (ô trống thành dòng chấm, bỏ chữ do máy thêm). Nói rõ người có thẩm quyền vẫn phải điền, đọc lại ô ☑ do máy tích, rồi ký. Mẫu 09 / 10 xuất thành bảng kẻ khung như bản gốc.
 
 **retention**: bốn mức — *chỉ xóa mềm* (IsDeleted, không thấy xóa thật), *không thấy xóa*, *xóa thật khi người dùng xóa* (không có job theo hạn), *có job dọn theo thời hạn*. Chỉ đọc mã: job SQL Agent, script vận hành, chính sách sao lưu ngoài repo thì không thấy — nói "không thấy trong mã", không nói "không có". Bảng nhạy cảm chỉ xóa mềm / không thấy xóa nêu trước. Căn cứ: `law L91.dieu-14` (k1 b, c; k3), `law ND330.nguyen-tac-xu-ly.vi-pham` (k1 c, k4 a), `law ND356.dieu-5` (k4: 20 ngày), `law ND330.dieu-44` (k3 c). Dữ liệu phải giữ theo luật chuyên ngành (kế toán, lao động) thì hỏi người dùng căn cứ, không tự kết luận là lưu quá hạn.
 

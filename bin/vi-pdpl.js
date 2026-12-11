@@ -17,6 +17,8 @@ import { LAW, lawStatus, cite, searchLaw, resolve, AMENDMENTS, SOURCES, freshnes
 import { inventory, summarize } from '../src/inventory.js';
 import { flows } from '../src/flows.js';
 import { hosting } from '../src/hosting.js';
+import { audit } from '../src/audit.js';
+import { auditMarkdown } from '../src/audit-render.js';
 import { c, pad, wrap, paint, SYM, citeShort, citeList, outputMode } from '../src/term.js';
 import { thuThap } from '../src/thu-thap.js';
 import { goiAi } from '../src/goi-ai.js';
@@ -55,6 +57,27 @@ const ICON = { error: '✖', warning: '▲', info: '·' };
 const MUC = { 'nhay-cam': 'Nhạy cảm', 'co-ban': 'Cơ bản', 'xac-thuc': 'Bí mật xác thực' };
 const XBG = { co: '🌏 Có', 'tuy-vung': '❓ Tuỳ vùng', khong: '🇻🇳 Không', thap: '· Thấp' };
 
+function cmdAudit() {
+  const root = positional()[0] ?? '.';
+  const internal = (flag('--internal') ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+  const r = audit(root, { internal, frontend: flag('--frontend') ?? null });
+  if (json) return console.log(JSON.stringify({ law: lawStatus(), ...r }, null, 2));
+  const md = () => auditMarkdown(r, { cite, disclaimer: DISCLAIMER, footer: lawFooter() });
+  if (flag('--out')) return writeOrPrint([{ md: md() }], null, 'Rà soát tổng hợp dữ liệu cá nhân');
+  if (outputMode(flag('--format')) !== 'text') return console.log(md());
+  const t = r.tomTat;
+  console.log(`${c.bold('vi-pdpl audit')} ${c.gray(`· ${root}`)}\n`);
+  console.log(`${t.bang} bảng, ${t.cot} cột dữ liệu cá nhân · ${t.dichVuNuocNgoai} dịch vụ ở nước ngoài · ${t.diemGoiAi} điểm gọi AI · ${t.luuTru.chiXoaMem} bảng chỉ xóa mềm\n`);
+  const ICON = { cao: c.redBold(SYM.error), 'trung-binh': c.yellowBold(SYM.warn), thap: c.gray(SYM.info) };
+  r.viec.forEach((v, i) => {
+    console.log(`${ICON[v.muc]} ${c.bold(`${i + 1}. ${v.tieuDe}`)}`);
+    console.log(paint(c.gray, wrap(v.bangChung, 84, 4)));
+    if (v.phat.length) console.log(`    ${c.yellow(`Phạt tham chiếu: ${v.phat.map((p) => `${p.min}–${p.max} triệu (${p.khoan})`).join(' · ')}`)}`);
+    console.log('');
+  });
+  if (r.hoSo.length) console.log(`${c.bold('Hồ sơ phải làm')}: ${r.hoSo.map((h) => `${h.mau} (trong ${h.hanNgay} ngày)`).join(', ')}`);
+  console.log(c.gray('Xem đủ việc cần làm, căn cứ và mức phạt: thêm --format md, hoặc --out bao-cao.docx. Công cụ không thấy cấu hình thật của môi trường chạy.'));
+}
 function cmdScan() {
   const ignore = (flag('--ignore') ?? '').split(',').filter(Boolean);
   const exts = new Set(['.cs', '.ts', '.js', '.mjs', '.html', '.json', '.sql', '.md', '.txt', '.log', '.csv', '.yml', '.yaml', '.config', '.xml', '.py']);
@@ -313,8 +336,8 @@ function writeOrPrint(sections, kb, title) {
   const todo = sections.reduce((n, s) => n + s.md.split('[CẦN BỔ SUNG]').length - 1, 0);
   if (out && /\.docx$/i.test(out)) {
     mkdirSync(dirname(out), { recursive: true });
-    writeFileSync(out, buildDocx(sections, { toChuc: kb?.toChuc?.ten ?? '', title, moTa: 'Bản nháp sinh bởi vi-pdpl theo mẫu Phụ lục Nghị định 356/2025/NĐ-CP. Công cụ hỗ trợ, không phải tư vấn pháp lý.' }));
-    console.log(`Đã ghi ${out} (${sections.map((s) => s.form?.mau).filter(Boolean).join(' + ')}). Còn ${todo} ô [CẦN BỔ SUNG] — tô vàng trong tệp. Người có thẩm quyền kiểm tra, ký trước khi nộp.`);
+    writeFileSync(out, buildDocx(sections, { toChuc: kb?.toChuc?.ten ?? '', title, final: args.includes('--final'), moTa: 'Bản nháp sinh bởi vi-pdpl theo mẫu Phụ lục Nghị định 356/2025/NĐ-CP. Công cụ hỗ trợ, không phải tư vấn pháp lý.' }));
+    console.log(`Đã ghi ${out} (${sections.map((s) => s.form?.mau).filter(Boolean).join(' + ')}). ${args.includes('--final') ? `Bản nộp: ${todo} ô trống thành dòng chấm, bỏ chữ do máy thêm. Người có thẩm quyền điền, kiểm tra, ký trước khi nộp.` : `Còn ${todo} ô [CẦN BỔ SUNG], tô vàng trong tệp. Người có thẩm quyền kiểm tra, ký trước khi nộp; thêm --final để xuất bản nộp.`}`);
     return;
   }
   const text = sections.map((s) => s.md).join('\n\n');
@@ -522,7 +545,7 @@ function cmdSuCo() {
 }
 
 const COMMANDS = {
-  inventory: cmdInventory, collect: cmdThuThap, flows: cmdFlows, 'ai-trace': cmdGoiAi, retention: cmdRetention,
+  audit: cmdAudit, inventory: cmdInventory, collect: cmdThuThap, flows: cmdFlows, 'ai-trace': cmdGoiAi, retention: cmdRetention,
   declare: cmdKhaiBao, dpia: cmdHoSo, 'check-doc': cmdCheckDoc, incident: cmdSuCo,
   snapshot: cmdSnapshot, diff: cmdDiff, scan: cmdScan, law: cmdLaw, explain: cmdExplain,
 };
@@ -530,6 +553,7 @@ const COMMANDS = {
 /** Trợ giúp: lệnh chuẩn tiếng Anh, bí danh tiếng Việt lấy từ src/cli-names.js. */
 const HELP = [
   ['Hiểu hệ thống', [
+    ['audit <dir> [--frontend <dir>]', 'một báo cáo tổng hợp: việc cần làm theo mức ưu tiên, căn cứ, mức phạt tham chiếu, hồ sơ phải làm'],
     ['inventory <dir>', 'bảng, cột chứa dữ liệu cá nhân (C#, SQL, Prisma, TypeORM, JPA, Django, SQLAlchemy)'],
     ['collect <dir>', 'màn hình thu thập dữ liệu cá nhân, camera, định vị, tải tệp'],
     ['flows <dir> [--internal congty.vn]', 'dịch vụ bên ngoài nhận dữ liệu, có xuyên biên giới không'],

@@ -38,9 +38,10 @@ vi-pdpl đọc mã nguồn để trả lời những câu hồ sơ hỏi, rồi 
 
 | Việc | Lệnh | Kết quả |
 |---|---|---|
+| **Báo cáo tổng hợp** | `audit` | Chạy một lần các phân tích bên dưới, gom thành danh sách việc cần làm theo mức ưu tiên, mỗi việc kèm bằng chứng, căn cứ trong kho và **mức phạt tham chiếu theo NĐ 330/2026**; liệt kê hồ sơ phải làm (Mẫu 09, Mẫu 10) và điều công cụ không thấy |
 | **Lập danh mục dữ liệu** | `inventory` | Bảng, cột chứa dữ liệu cá nhân; mức cơ bản / nhạy cảm gắn đúng khoản của NĐ 356 Điều 3 và điểm của Điều 4; độ tin cậy từng dòng |
 | **Tìm chỗ thu thập** | `collect` | Màn hình nào có ô nhập dữ liệu cá nhân, chỗ nào mở camera, lấy vị trí, cho tải tệp lên |
-| **Tìm luồng ra ngoài** | `flows` | Dịch vụ bên ngoài được gọi (41 nhà cung cấp: AI, nhắn tin, lưu trữ, giám sát), nơi xử lý, có phải chuyển xuyên biên giới không |
+| **Tìm luồng ra ngoài** | `flows` | Dịch vụ bên ngoài được gọi (41 nhà cung cấp: AI, nhắn tin, lưu trữ, giám sát), nơi xử lý, có phải chuyển xuyên biên giới không; thêm **vùng hạ tầng** đọc từ cấu hình triển khai (Google Cloud, Azure, AWS) và máy chủ SMTP trong cấu hình |
 | **Khoanh vùng dữ liệu gửi AI** | `ai-trace` | Điểm gọi AI, lần ngược qua interface tới chỗ ghép dữ liệu, định danh mang dáng dữ liệu cá nhân, hàm che dữ liệu thật ra che gì |
 | **Kiểm quyền xóa, thời hạn lưu** | `retention` | Bảng nào chỉ xóa mềm (`IsDeleted`), bảng nào không thấy xóa, bảng nào có job dọn theo thời hạn; cài đặt thời hạn lưu; có chỗ nhận yêu cầu xóa của chủ thể không. Kết quả tự chèn vào Mẫu 10 mục 5, 6 |
 | **Soạn hồ sơ** | `declare` → `dpia` | Bản nháp theo **đúng bố cục Mẫu 10 / Mẫu 09**, nhãn nguyên văn Công báo; tự tích ô loại dữ liệu kèm cột làm bằng chứng; thư gửi hồ sơ Mẫu 02a / 01a |
@@ -96,13 +97,14 @@ vi-pdpl diff      examples/saas-mau --baseline examples/baseline-goc.json
 
 | Lệnh | Bí danh | Tùy chọn chính |
 |---|---|---|
+| `audit <dir>` | `tong-hop` | `--frontend <dir>`, `--internal …`, `--out bao-cao.md\|.docx`, `--format text\|md\|json` |
 | `inventory <dir>` | `danh-muc` | `--format text\|md\|json` |
 | `collect <dir>` | `thu-thap` | |
 | `flows <dir>` | `luong` | `--internal congty.vn,cty.com.vn` (tên miền nội bộ, không tính là bên ngoài) |
 | `ai-trace <dir>` | `goi-ai` | `--depth 3` (số tầng lần ngược) |
 | `retention <dir>` | `luu-tru` | `--format text\|md\|json` |
 | `declare <dir>` | `khai-bao` | `--out f.json`, `--snapshot f.json` |
-| `dpia <dir>` | `ho-so` | `--type processing\|transfer`, `--frontend <dir>`, `--declaration f.json`, `--cover-letter`, `--layout form\|articles`, `--out hs.docx\|hs.md` |
+| `dpia <dir>` | `ho-so` | `--type processing\|transfer`, `--frontend <dir>`, `--declaration f.json`, `--cover-letter`, `--final` (bản nộp: ô trống thành dòng chấm, bỏ chữ do máy thêm), `--layout form\|articles`, `--out hs.docx\|hs.md` |
 | `check-doc <file>` | `kiem-ho-so` | `--source <dir>` hoặc `--snapshot f.json` (đối chiếu với mã nguồn), `--type` |
 | `snapshot <dir>` | `chup` | `--frontend <dir>`, `--internal …`, `--out f.json` |
 | `diff <dir>` | `so-sanh` | `--baseline f.json`, `--current f.json`, `--fail-on update\|review`, `--declaration f.json` |
@@ -232,6 +234,8 @@ Bộ phân loại dựa trên tên cột, tên trường và mô tả trong mã.
 - **Không kết luận "đã tuân thủ".** Tuân thủ còn phụ thuộc hợp đồng, quy trình, việc xin đồng ý trên thực tế và hồ sơ đã nộp. Công cụ chỉ nói "chưa thấy", "cần xác nhận".
 - **Không biết dữ liệu lúc chạy.** `ai-trace` khoanh vùng mã cần đọc; người dùng gõ gì vào chat, tải ảnh gì lên thì chỉ log thật mới cho biết.
 - **`retention` chỉ thấy mã trong repo.** Job dọn chạy bằng SQL Agent, script vận hành ngoài repo, chính sách sao lưu thì máy không thấy; "không thấy xóa" là "không thấy trong mã", cần người phụ trách xác nhận.
+- **Vùng hạ tầng và SMTP chỉ đọc cấu hình trong repo.** Biến môi trường của máy chủ thật và máy chủ thư do từng tenant nhập trong cơ sở dữ liệu thì không thấy; công cụ báo "có gửi email nhưng không thấy máy chủ SMTP" để hỏi vận hành.
+- **Mức phạt của `audit` là mức trong văn bản, không phải kết luận vi phạm.** Phạt theo % doanh thu chỉ áp khi vừa thiếu hồ sơ chuyển dữ liệu vừa xảy ra lộ, mất (NĐ 330 Điều 56 khoản 3). Nguyên tắc cộng dồn nhiều hành vi chưa có trong kho.
 - **Mọi phân loại là gợi ý theo tên.** Cột `CustomerName` của doanh nghiệp không phải họ tên cá nhân; người phụ trách xác nhận từng dòng.
 - **Nơi xử lý của nhà cung cấp** lấy theo công bố chung; dịch vụ "tùy vùng" (Azure, GCP, AWS) phải ghi vùng thực tế.
 - **Kho luật dừng ở lần tra văn bản mới gần nhất.** Công cụ nhắc khi quá hạn và skill tra web, nhưng không tự cập nhật kho: văn bản mới phải được người chép nguyên văn từ Công báo vào kho.

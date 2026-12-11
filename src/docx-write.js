@@ -179,17 +179,19 @@ function mermaidToTable(src, ind) {
 }
 
 /** Căn đều hai bên như văn bản hành chính — trừ dòng có tên kỹ thuật dài (Bảng.Cột, `mã`): Word giãn khoảng trắng rất xấu. */
-const jcFor = (text) => (/`|\b\w+\.\w{3,}\b|\S{28,}/.test(text) ? undefined : 'both');
+const jcFor = (text) => (/`|\b\w+\.\w{3,}\b|\S{28,}|…{3,}|\.{6,}/.test(text) ? undefined : 'both');
 const isTableLine = (l) => /^\s*\|.*\|\s*$/.test(l);
 const splitRow = (l) => l.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim());
 const LIST_RE = /^(\s*)- (.*)$/;
 const INDENT = 360; // twip cho mỗi cấp danh sách
 
-/** Thân Markdown ⇒ chuỗi XML (bỏ H1, ghi chú soạn thảo, dòng đếm ô). */
-export function markdownBody(md) {
+/**
+ * Markdown của vi-pdpl ⇒ danh sách khối. Dùng chung cho hai kiểu dựng: đoạn văn thường (markdownBody) và bảng kẻ khung
+ * như Mẫu 09 / 10 gốc (markdownFrame). Bỏ H1, ghi chú soạn thảo ("> …"), dòng đếm ô cuối mẫu.
+ */
+function parseBlocks(md) {
   const lines = md.replace(/\r/g, '').split('\n');
-  const out = [];
-  let lastIndent = 0;
+  const blocks = [];
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const trimmed = line.trim();
@@ -199,7 +201,7 @@ export function markdownBody(md) {
     if (trimmed === '---') {
       // "---" ngay trước dòng "Còn N ô [CẦN BỔ SUNG]" là phần đếm cuối mẫu: bỏ cả hai
       if (/^Còn \*\*\d+\*\* ô/.test(lines[i + 1] ?? '')) { i++; continue; }
-      out.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
+      blocks.push({ type: 'break' });
       continue;
     }
     if (/^Còn \*\*\d+\*\* ô/.test(trimmed)) continue;
@@ -208,9 +210,7 @@ export function markdownBody(md) {
       const lang = trimmed.slice(3).trim();
       const body = [];
       while (++i < lines.length && !/^\s*```/.test(lines[i])) body.push(lines[i]);
-      const ind = Math.round(indent / 2) * INDENT;
-      if (lang === 'mermaid') out.push(mermaidToTable(body.join('\n'), ind), para('', { after: 0 }));
-      else body.forEach((b) => out.push(para(run(b, { code: true, sz: SZ.small }), { ind, before: 0, after: 0 })));
+      blocks.push({ type: lang === 'mermaid' ? 'mermaid' : 'code', indent, body });
       continue;
     }
     if (isTableLine(line)) {
@@ -220,30 +220,105 @@ export function markdownBody(md) {
         i++;
       }
       i--;
-      out.push(table(rows, { ind: Math.round(indent / 2) * INDENT }), para('', { after: 0, before: 0 }));
+      blocks.push({ type: 'table', indent, rows });
       continue;
     }
     const h = /^(#{2,6})\s+(.*)$/.exec(line);
-    if (h) {
-      out.push(para(inline(h[2], { b: true, i: h[1].length >= 4 }), { style: h[1].length === 2 ? 'Heading1' : 'Heading2', keepNext: true }));
-      continue;
-    }
+    if (h) { blocks.push({ type: 'heading', level: h[1].length, text: h[2] }); continue; }
     const li = LIST_RE.exec(line);
-    if (li) {
-      const level = Math.floor(li[1].length / 2);
-      lastIndent = level;
-      let text = li[2];
-      // "- **1** Tên tổ chức…" / "- ☐ Bên…": số mục hoặc ô tích đã đứng đầu, không thêm gạch
-      const marker = /^(\*\*[\w.]+\*\*|[☑☐]|[a-zđ]\)|\d+(\.\d+)*\.?\s)/.test(text) ? '' : '- ';
-      if (/^\*(\(.*\))\*$/.test(text.trim())) text = text.trim(); // dòng hướng dẫn nghiêng
-      out.push(para(run(marker) + inline(text), { ind: (level + 1) * INDENT, hanging: marker ? 200 : 0, before: 60, after: 0, jc: jcFor(text) }));
-      continue;
-    }
+    if (li) { blocks.push({ type: 'item', level: Math.floor(li[1].length / 2), text: li[2] }); continue; }
     // Dòng nối (thụt lề) thuộc mục danh sách phía trên: hướng dẫn nghiêng, đoạn văn bản.
-    const level = indent ? Math.max(0, Math.floor(indent / 2)) : 0;
-    out.push(para(inline(trimmed), { ind: indent ? Math.max(level, lastIndent) * INDENT + INDENT : 0, before: 40, after: 0, jc: jcFor(trimmed) }));
+    blocks.push({ type: 'para', indent, text: trimmed });
+  }
+  return blocks;
+}
+
+const PAGE_BREAK = '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+
+/** Thân Markdown ⇒ chuỗi XML đoạn văn (bỏ H1, ghi chú soạn thảo, dòng đếm ô). */
+export function markdownBody(md) {
+  const out = [];
+  let lastIndent = 0;
+  for (const b of parseBlocks(md)) {
+    switch (b.type) {
+      case 'break': out.push(PAGE_BREAK); break;
+      case 'mermaid': out.push(mermaidToTable(b.body.join('\n'), Math.round(b.indent / 2) * INDENT), para('', { after: 0 })); break;
+      case 'code': b.body.forEach((l) => out.push(para(run(l, { code: true, sz: SZ.small }), { ind: Math.round(b.indent / 2) * INDENT, before: 0, after: 0 }))); break;
+      case 'table': out.push(table(b.rows, { ind: Math.round(b.indent / 2) * INDENT }), para('', { after: 0, before: 0 })); break;
+      case 'heading': out.push(para(inline(b.text, { b: true, i: b.level >= 4 }), { style: b.level === 2 ? 'Heading1' : 'Heading2', keepNext: true })); break;
+      case 'item': {
+        lastIndent = b.level;
+        let text = b.text;
+        // "- **1** Tên tổ chức…" / "- ☐ Bên…": số mục hoặc ô tích đã đứng đầu, không thêm gạch
+        const marker = /^(\*\*[\w.]+\*\*|[☑☐]|[a-zđ]\)|\d+(\.\d+)*\.?\s)/.test(text) ? '' : '- ';
+        if (/^\*(\(.*\))\*$/.test(text.trim())) text = text.trim(); // dòng hướng dẫn nghiêng
+        out.push(para(run(marker) + inline(text), { ind: (b.level + 1) * INDENT, hanging: marker ? 200 : 0, before: 60, after: 0, jc: jcFor(text) }));
+        break;
+      }
+      default: {
+        const level = b.indent ? Math.max(0, Math.floor(b.indent / 2)) : 0;
+        out.push(para(inline(b.text), { ind: b.indent ? Math.max(level, lastIndent) * INDENT + INDENT : 0, before: 40, after: 0, jc: jcFor(b.text) }));
+      }
+    }
   }
   return out.join('');
+}
+
+const FRAME_BORDER = '<w:tblBorders><w:top w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:left w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:bottom w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:right w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="000000"/></w:tblBorders>';
+const NUM_W = 1000; // cột số mục (twip)
+const BODY_W = 8000;
+
+/** Một ô: các đoạn XML; ô kết thúc bằng bảng lồng phải có thêm một đoạn trống (quy định của WordprocessingML). */
+const cellXml = (paras, tcPr = '') => {
+  const body = paras.length ? paras.join('') : '<w:p/>';
+  return `<w:tc><w:tcPr>${tcPr}</w:tcPr>${/<\/w:tbl>$/.test(body) ? `${body}<w:p/>` : body}</w:tc>`;
+};
+
+/**
+ * Thân Markdown ⇒ bảng kẻ khung như Mẫu 09 / 10 gốc: một bảng viền đen, cột trái là số mục (1, 1a, 8.1…), cột phải là nội dung;
+ * tiêu đề phần / mục là hàng tô nền trải hai cột; hướng dẫn, bảng lồng, sơ đồ nằm trong ô của mục đứng trước.
+ */
+export function markdownFrame(md) {
+  const parts = [];
+  let rows = [];
+  const flush = () => {
+    if (!rows.length) return;
+    const grid = `<w:tblGrid><w:gridCol w:w="${NUM_W}"/><w:gridCol w:w="${BODY_W}"/></w:tblGrid>`;
+    const pr = `<w:tblPr><w:tblW w:w="5000" w:type="pct"/>${FRAME_BORDER}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr>`;
+    const trs = rows.map((r) => (r.span
+      ? `<w:tr><w:trPr><w:cantSplit/></w:trPr>${cellXml([r.span], `<w:gridSpan w:val="2"/><w:shd w:val="clear" w:color="auto" w:fill="${r.fill}"/>`)}</w:tr>`
+      : `<w:tr><w:trPr><w:cantSplit/></w:trPr>${cellXml(r.num ? [para(inline(r.num, { sz: SZ.body }), { jc: 'center', before: 40, after: 40 })] : [], `<w:tcW w:w="${NUM_W}" w:type="dxa"/>`)}${cellXml(r.paras, `<w:tcW w:w="${BODY_W}" w:type="dxa"/>`)}</w:tr>`)).join('');
+    parts.push(`<w:tbl>${pr}${grid}${trs}</w:tbl>`, para('', { before: 0, after: 0 }));
+    rows = [];
+  };
+  const last = () => rows[rows.length - 1];
+  const attach = (xml) => {
+    if (last() && !last().span) last().paras.push(xml);
+    else rows.push({ num: '', paras: [xml] });
+  };
+  for (const b of parseBlocks(md)) {
+    switch (b.type) {
+      case 'break': flush(); parts.push(PAGE_BREAK); break;
+      case 'heading':
+        rows.push({ span: para(inline(b.text, { b: true }), { before: 60, after: 60, keepNext: true }), fill: b.level === 2 ? 'D9D9D9' : 'F2F2F2' });
+        break;
+      case 'item': {
+        // "**1a** Tên tổ chức…" ⇒ số mục sang cột trái; ô tích, gạch đầu dòng ở lại cột phải theo cấp
+        const m = /^\*\*([\w.]+)\*\*\s*(.*)$/.exec(b.text);
+        const text = m ? m[2] : b.text;
+        const marker = m || /^([☑☐]|[a-zđ]\))/.test(text) ? '' : '- ';
+        const ind = Math.max(0, b.level - (m ? 0 : 1)) * 240;
+        rows.push({ num: m ? m[1] : '', paras: [para(run(marker) + inline(text, { sz: SZ.table + 2 }), { ind, hanging: marker ? 200 : 0, before: 40, after: 40 })] });
+        break;
+      }
+      case 'table': attach(table(b.rows, {})); break;
+      case 'mermaid': attach(mermaidToTable(b.body.join('\n'), 0)); break;
+      case 'code': b.body.forEach((l) => attach(para(run(l, { code: true, sz: SZ.small }), { before: 0, after: 0 }))); break;
+      default: attach(para(inline(b.text, { sz: SZ.table + 2 }), { before: 20, after: 20 }));
+    }
+  }
+  flush();
+  return parts.join('');
 }
 
 /** Đầu mẫu: Mẫu 09 / 10 (không có quốc hiệu) ⇒ "Mẫu số …" + tiêu đề; mẫu thông báo ⇒ quốc hiệu, tiêu ngữ, kính gửi. */
@@ -254,12 +329,16 @@ function formHead(form, { toChuc = '' } = {}) {
   const d = form.dauVanBan;
   if (d) {
     const org = toChuc ? toChuc.toUpperCase() : d.benTrai[0];
-    const left = [para(run(org, { b: true, sz: SZ.nation }), { jc: 'center', before: 0, after: 0 }), ...d.benTrai.slice(1).map((s) => para(run(s, { sz: SZ.body }), { jc: 'center', before: 60, after: 0 }))].map(wrap);
-    const right = [para(run(d.quocHieu, { b: true, sz: SZ.nation }), { jc: 'center', before: 0, after: 0 }), para(run(d.tieuNgu, { b: true, u: true, sz: SZ.motto }), { jc: 'center', before: 0, after: 0 })].map(wrap);
-    out.push(table([[left, right]], { header: false, borders: false, widths: [3600, 5600] }));
-    out.push(para(run(d.diaDanhNgay, { i: true }), { jc: 'right', before: 200 }));
+    const rule = (n) => para(run('_'.repeat(n), { sz: SZ.small }), { jc: 'center', before: 0, after: 0 });
+    const left1 = [para(run(org, { b: true, sz: SZ.nation }), { jc: 'center', before: 0, after: 0 }), rule(10)].map(wrap);
+    const right1 = [para(run(d.quocHieu, { b: true, sz: SZ.nation }), { jc: 'center', before: 0, after: 0 }), para(run(d.tieuNgu, { b: true, sz: SZ.motto }), { jc: 'center', before: 0, after: 0 }), rule(24)].map(wrap);
+    // "Số: …" đứng cùng hàng với dòng địa danh, ngày tháng như bản gốc
+    const left2 = d.benTrai.slice(1).map((x) => wrap(para(run(x, { sz: SZ.body }), { jc: 'center', before: 120, after: 0 })));
+    const right2 = [wrap(para(run(d.diaDanhNgay, { i: true }), { jc: 'center', before: 120, after: 0 }))];
+    out.push(table([[left1, right1], [left2, right2]], { header: false, borders: false, widths: [3600, 5600] }));
   }
   titleLines.forEach((t, k) => out.push(para(run(t, { b: true, sz: SZ.title }), { jc: 'center', before: k ? 0 : 240, after: 0, keepNext: true })));
+  if (d) out.push(para(run('________', { sz: SZ.small }), { jc: 'center', before: 0, after: 120 }));
   if (d?.kinhGui) out.push(para(run(d.kinhGui), { jc: 'center', before: 240 }));
   if (d?.loiMoDau) out.push(para(run(toChuc ? d.loiMoDau.replace(/…{3,}|\.{6,}|……+/, toChuc) : d.loiMoDau), { jc: 'both', before: 120 }));
   out.push(para('', { after: 0 }));
@@ -291,18 +370,51 @@ const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 const HEADER = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>2</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:hdr>`;
 
+/** Dấu chấm điền thay cho ô trống khi xuất bản nộp (--final), như dòng "……" của mẫu gốc. */
+const DOTS = '…………………………………………';
+
+/**
+ * Bản để nộp: ô [CẦN BỔ SUNG] thành dòng chấm; bỏ phần chữ do máy thêm (nguồn cột trong mã, đoạn "Theo mã nguồn (máy đọc…)",
+ * ghi chú lỗi in của mẫu gốc). Ô tích ☑ do máy đánh giữ nguyên: đó là nội dung người ký phải kiểm, không phải ghi chú.
+ */
+export function finalizeMarkdown(md) {
+  return md.split('\n')
+    .filter((l) => !/^\s*\*Theo mã nguồn \(máy đọc/.test(l))
+    .map((l) => l
+      .replace(/\*\*\[CẦN BỔ SUNG\]\*\*|\[CẦN BỔ SUNG\]/g, DOTS)
+      .replace(/ — \*từ mã nguồn:[^*]*\*/g, '')
+      .replace(/ \*\(ô in lặp trong mẫu gốc\)\*/g, '')
+      .replace(/ — theo cấu hình triển khai, cần xác nhận/g, '')
+      .replace(/ — đối chiếu pháp nhân trên hóa đơn/g, ''))
+    .join('\n');
+}
+
+/** Chú thích cuối mẫu (bản gốc để ở chân trang): mỗi nội dung một dòng, bỏ trùng. */
+function footnoteBlock(form) {
+  const seen = new Set();
+  const lines = (form.chuThich ?? []).filter((c) => c.noiDung && !seen.has(c.noiDung) && seen.add(c.noiDung));
+  if (!lines.length) return '';
+  return para(run('Chú thích', { b: true, sz: SZ.small }), { before: 240, after: 0 }) + lines.map((c) => para(run((c.so ? c.so + '. ' : '') + c.noiDung, { sz: SZ.small }), { before: 0, after: 0 })).join('');
+}
+
 /**
  * @param {{ md: string, form?: object }[]} sections mỗi phần một mẫu; phần sau sang trang mới
- * @param {{ toChuc?: string, title?: string, ngay?: Date, moTa?: string }} opts
+ * @param {{ toChuc?: string, title?: string, ngay?: Date, moTa?: string, final?: boolean }} opts
  * @returns {Buffer}
  */
-export function buildDocx(sections, { toChuc = '', title = '', ngay = new Date(), moTa = '' } = {}) {
-  const body = sections.map((s, k) => [
-    k ? '<w:p><w:r><w:br w:type="page"/></w:r></w:p>' : '',
-    s.form ? formHead(s.form, { toChuc }) : '',
-    markdownBody(s.md),
-    s.form ? signBlock(s.form) : '',
-  ].join('')).join('');
+export function buildDocx(sections, { toChuc = '', title = '', ngay = new Date(), moTa = '', final = false } = {}) {
+  const body = sections.map((s, k) => {
+    const md = final ? finalizeMarkdown(s.md) : s.md;
+    // Mẫu 09 / 10 gốc là bảng kẻ khung (cột số mục + cột nội dung); các mẫu thông báo là văn bản liền
+    const khung = s.khung ?? /(?:^|\s)(?:09|10)$/.test(s.form?.mau ?? '');
+    return [
+      k ? '<w:p><w:r><w:br w:type="page"/></w:r></w:p>' : '',
+      s.form ? formHead(s.form, { toChuc }) : '',
+      khung ? markdownFrame(md) : markdownBody(md),
+      s.form ? footnoteBlock(s.form) : '',
+      s.form ? signBlock(s.form) : '',
+    ].join('');
+  }).join('');
   // A4, lề trên / dưới 20 mm (1134), trái 30 mm (1701), phải 20 mm (1134); số trang đầu trang từ trang 2
   const sect = '<w:sectPr><w:headerReference w:type="default" r:id="rIdHeader"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1701" w:header="567" w:footer="567" w:gutter="0"/><w:titlePg/></w:sectPr>';
   const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>

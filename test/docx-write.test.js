@@ -88,3 +88,55 @@ test('docx: đọc lại được bằng check-doc (vòng kín ghi → đọc)',
   assert.match(text, /Nội dung quy định về việc lưu trữ dữ liệu cá nhân/);
   assert.match(text, /\[CẦN BỔ SUNG\]/);
 });
+
+// ── Khung kẻ ô như Mẫu 09 / 10 gốc, và bản nộp (--final) ───────────────────────────
+import { markdownFrame, finalizeMarkdown } from '../src/docx-write.js';
+
+test('khung kẻ ô: số mục sang cột trái, tiêu đề là hàng tô nền trải hai cột, bảng lồng nằm trong ô của mục đứng trước', () => {
+  const xml = markdownFrame([
+    '## PHẦN A. HỒ SƠ', '### I. THÔNG TIN CƠ BẢN', '',
+    '- **1a** Tên tổ chức (nước ngoài): …',
+    '- **8** Bộ phận bảo vệ dữ liệu', '  - **8.2** Cá nhân cung cấp dịch vụ', '',
+    '  | TT | Họ và tên |', '  |---|---|', '  |  |  |',
+    '- ☑ Họ, chữ đệm và tên',
+  ].join('\n'));
+  assert.equal((xml.match(/<w:gridSpan w:val="2"\/>/g) ?? []).length, 2, 'hai hàng tiêu đề trải hai cột');
+  assert.match(xml, /<w:tblBorders>/);
+  assert.match(xml, /<w:t xml:space="preserve">1a<\/w:t>/, 'số mục 1a ở ô riêng');
+  assert.match(xml, /<w:t xml:space="preserve">8\.2<\/w:t>/);
+  assert.equal((xml.match(/<w:tbl>/g) ?? []).length, 2, 'một bảng khung + một bảng lồng');
+  assert.doesNotMatch(xml, /\*\*|\[CẦN/);
+});
+
+test('--final: ô trống thành dòng chấm, bỏ chữ do máy thêm, giữ ô tích; bản nháp vẫn tô vàng', () => {
+  const md = [
+    '- **1** Tên tổ chức: **[CẦN BỔ SUNG]**',
+    '  - ☑ Số điện thoại — *từ mã nguồn: Employee.Phone*',
+    '  - ☑ Vị trí *(ô in lặp trong mẫu gốc)*',
+    '  *Theo mã nguồn (máy đọc, cần xác nhận):* 33 bảng chỉ xóa mềm.',
+    '- Địa chỉ: **[CẦN BỔ SUNG]**',
+  ].join('\n');
+  const f = finalizeMarkdown(md);
+  assert.doesNotMatch(f, /CẦN BỔ SUNG|từ mã nguồn|in lặp|Theo mã nguồn/);
+  assert.equal((f.match(/…{10,}/g) ?? []).length, 2);
+  assert.match(f, /☑ Số điện thoại/);
+  assert.match(f, /☑ Vị trí/);
+
+  const snap = { version: 1, inventory: [], providers: [] };
+  const draft = entries(buildDocx([{ md: renderMau('10', snap, null), form: loadMau('10') }]))['word/document.xml'];
+  const final = entries(buildDocx([{ md: renderMau('10', snap, null), form: loadMau('10') }], { final: true }))['word/document.xml'];
+  assert.match(draft, /<w:highlight w:val="yellow"\/>/);
+  assert.doesNotMatch(final, /<w:highlight/);
+  assert.doesNotMatch(final, /CẦN BỔ SUNG/);
+});
+
+test('đầu mẫu thông báo: có đường kẻ, "Số" cùng hàng với ngày tháng; Mẫu 09 / 10 dùng khung, mẫu thông báo không', () => {
+  const kb = { toChuc: { ten: 'Công ty ABC' } };
+  const xml = entries(buildDocx([
+    { md: renderForm('02a', orgFiller(kb)), form: loadMau('02a') },
+    { md: renderMau('10', { version: 1, inventory: [], providers: [] }, kb), form: loadMau('10') },
+  ], { toChuc: 'Công ty ABC' }))['word/document.xml'];
+  assert.match(xml, /_{8,}/, 'đường kẻ dưới tên tổ chức / tiêu ngữ');
+  const frames = (xml.match(/<w:tblBorders>[^]*?w:sz="6"/g) ?? []).length;
+  assert.equal(frames, 1, 'chỉ Mẫu 10 là bảng khung kẻ viền đậm');
+});

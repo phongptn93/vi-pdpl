@@ -1,5 +1,15 @@
 # Lịch sử thay đổi
 
+## 0.9.0 (11/12/2026)
+
+- **Lệnh `audit`** (bí danh `tong-hop`): một báo cáo tổng hợp. Chạy các phân tích có sẵn, gom thành việc cần làm theo mức ưu tiên, mỗi việc có bằng chứng đếm được, căn cứ trong kho và mức phạt tham chiếu của NĐ 330/2026 (Điều 39, 43, 44, 51, 55, 56; số tiền được test đối chiếu với nguyên văn trong kho). Kèm hồ sơ phải làm và điều công cụ không thấy. Xuất `--out bao-cao.docx`.
+- **Vùng hạ tầng và SMTP** (`src/hosting.js`): đọc vùng Google Cloud / Azure / AWS trong k8s, Terraform, Bicep, CI; nhận nhà cung cấp trong nước; đọc máy chủ SMTP trong cấu hình. `flows` in mục "Hạ tầng và thư điện tử", bảng bên nhận của Mẫu 09 / 10 điền vùng đã dò (ghi rõ nguồn, cần xác nhận). Mã có gửi email mà không thấy máy chủ thì báo để hỏi vận hành.
+- **`ai-trace`**: phân loại hàm che theo **thân hàm** (phải thật sự thay thế nội dung) thay vì theo tên và chữ có trong tệp; hàm chỉ gắn thẻ theo dõi như `TagMasked` không còn được tính là che. Nhận thêm `Tokenize` / `Pseudonymize`, và tìm bước che ở lớp mà cổng gọi AI gọi xuống (kể cả cài đặt của interface được tiêm vào).
+- **`retention`**: lần theo hàm xóa tổng quát `Remove<T>(IRepository<T>)` tới từng bảng; nhận công tắc `Enabled` mặc định tắt và ghi "có job nhưng tắt mặc định"; nhận cấu hình `SoftDeletedDays`, `AuditIpDays`.
+- **`snapshot` / `diff`**: ảnh chụp có thêm vùng hạ tầng, máy chủ thư và trạng thái lưu trữ từng bảng. `diff` báo khi thêm vùng ngoài lãnh thổ (phải cập nhật hồ sơ), khi có bảng mới chỉ xóa mềm, khi một bảng mất cơ chế xóa đã có.
+- **.docx**: Mẫu 09 / 10 xuất thành bảng kẻ khung (cột số mục, hàng tiêu đề tô nền, bảng lồng) như bản gốc; đầu văn bản có đường kẻ dưới tên tổ chức, tiêu ngữ, tiêu đề, "Số" cùng hàng với ngày tháng; có khối chú thích. Cờ **`--final`** xuất bản nộp: ô trống thành dòng chấm, bỏ chữ do máy thêm.
+- **Danh sách mã số thuế nhà cung cấp nước ngoài** có hạn kiểm lại 90 ngày (`danhSachPhu` trong `van-ban.json`); `law --status` hiện, `--fail-stale` thất bại khi quá hạn.
+
 ## 0.8.2 (11/12/2026)
 
 - Xuất .docx: bảng chia cột theo độ dài nội dung thay vì chia đều, cột nhãn ngắn không còn chiếm chỗ cột nội dung dài.
