@@ -141,6 +141,13 @@ const CELL_BORDER ='<w:tcBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bot
 /** Bảng. rows: mảng mảng chuỗi Markdown; header: dòng đầu là tiêu đề. */
 function table(rows, { header = true, ind = 0, borders = true, widths = null } = {}) {
   const n = Math.max(...rows.map((r) => r.length));
+  if (!widths) {
+    // Cột rộng theo độ dài chữ trung bình (kẹp 8..60 ký tự) thay vì chia đều: cột nhãn ngắn không chiếm chỗ của cột nội dung dài.
+    const len = (v) => (Array.isArray(v) ? 0 : String(v ?? '').length);
+    const w = Array.from({ length: n }, (_, k) => Math.min(60, Math.max(8, rows.reduce((s, r) => s + len(r[k]), 0) / rows.length)));
+    const sum = w.reduce((a, b) => a + b, 0);
+    widths = w.map((x) => Math.round((x / sum) * 9000));
+  }
   const tblPr = `<w:tblPr><w:tblW w:w="${5000}" w:type="pct"/>${ind ? `<w:tblInd w:w="${ind}" w:type="dxa"/>` : ''}${borders
     ? '<w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:left w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:right w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="000000"/></w:tblBorders>'
     : ''}<w:tblLayout w:type="autofit"/><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr>`;

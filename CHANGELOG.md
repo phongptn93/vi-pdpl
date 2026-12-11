@@ -1,5 +1,9 @@
 # Lịch sử thay đổi
 
+## 0.8.2 (11/12/2026)
+
+- Xuất .docx: bảng chia cột theo độ dài nội dung thay vì chia đều, cột nhãn ngắn không còn chiếm chỗ cột nội dung dài.
+
 ## 0.8.1 (11/12/2026)
 
 - Cột "Mã số thuế" của bảng bên xử lý / bên nhận tự điền: Google Asia Pacific Pte Ltd 9000000415, Microsoft Regional Sales Pte Ltd 9000000045, Meta Platforms Ireland Limited 9000000327 (Thông báo 357/TB-DNL ngày 19/11/2022); OpenAI, L.L.C. 9000002042, Amazon Web Services Inc. 9000001578 (danh sách tổng hợp tới 09/2025). Nhà cung cấp nước ngoài chưa đăng ký thuế ghi "Không có MST tại Việt Nam". Khai `benNhan.<id>.maSoThue` để ghi đè (mua qua đại lý trong nước thì MST là của đại lý).
