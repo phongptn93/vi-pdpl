@@ -337,6 +337,7 @@ function writeOrPrint(sections, kb, title) {
   if (out && /\.docx$/i.test(out)) {
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, buildDocx(sections, { toChuc: kb?.toChuc?.ten ?? '', title, final: args.includes('--final'), moTa: 'Bản nháp sinh bởi vi-pdpl theo mẫu Phụ lục Nghị định 356/2025/NĐ-CP. Công cụ hỗ trợ, không phải tư vấn pháp lý.' }));
+    if (!sections.some((s) => s.form)) { console.log(`Đã ghi ${out}.`); return; }
     console.log(`Đã ghi ${out} (${sections.map((s) => s.form?.mau).filter(Boolean).join(' + ')}). ${args.includes('--final') ? `Bản nộp: ${todo} ô trống thành dòng chấm, bỏ chữ do máy thêm. Người có thẩm quyền điền, kiểm tra, ký trước khi nộp.` : `Còn ${todo} ô [CẦN BỔ SUNG], tô vàng trong tệp. Người có thẩm quyền kiểm tra, ký trước khi nộp; thêm --final để xuất bản nộp.`}`);
     return;
   }

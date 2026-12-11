@@ -1,5 +1,9 @@
 # Lịch sử thay đổi
 
+## 0.9.1 (11/12/2026)
+
+- Sửa: `audit --out x.docx` không còn in dòng nhắc ô trống và chữ ký của hồ sơ mẫu.
+
 ## 0.9.0 (11/12/2026)
 
 - **Lệnh `audit`** (bí danh `tong-hop`): một báo cáo tổng hợp. Chạy các phân tích có sẵn, gom thành việc cần làm theo mức ưu tiên, mỗi việc có bằng chứng đếm được, căn cứ trong kho và mức phạt tham chiếu của NĐ 330/2026 (Điều 39, 43, 44, 51, 55, 56; số tiền được test đối chiếu với nguyên văn trong kho). Kèm hồ sơ phải làm và điều công cụ không thấy. Xuất `--out bao-cao.docx`.
