@@ -19,6 +19,7 @@ export function skeleton(snap) {
       dungDeHuanLuyen: BLANK,
       thoiGianLuuTaiBenNhan: BLANK,
       hopDong: BLANK,
+      maSoThue: BLANK, // bỏ trống ⇒ dùng MST pháp nhân đã đăng ký tại Việt Nam (src/providers.js PHAP_NHAN_VN) nếu có
       dangDung: true,
     };
   }

@@ -51,3 +51,12 @@ test('Mẫu 09: Phần B liệt kê bên nhận ở nước ngoài, không liệ
   assert.doesNotMatch(partB, /Zalo/);
   assert.match(md, /```mermaid/);
 });
+
+test('Mẫu 10 bảng bên xử lý: MST pháp nhân đã đăng ký tại Việt Nam, nước ngoài chưa đăng ký ghi rõ, khai tay thắng', async () => {
+  const prov = (id, ten, xbg = 'co') => ({ id, ten, nhom: 'llm', quocGia: 'Hoa Kỳ', xuyenBienGioi: xbg, modules: ['Api'], refs: [] });
+  const snap = { version: 1, inventory: [], providers: [prov('bigquery', 'Google BigQuery', 'tuy-vung'), prov('anthropic', 'Anthropic'), prov('teams', 'Microsoft Teams', 'tuy-vung')] };
+  const md = renderMau('10', snap, { benNhan: { teams: { maSoThue: '0101234567' } } }, { ngay: '2026-12-11' });
+  assert.match(md, /\| Google BigQuery \(Hoa Kỳ\) \| 9000000415 \(Google Asia Pacific Pte Ltd\)/);
+  assert.match(md, /\| Anthropic \(Hoa Kỳ\) \| Không có MST tại Việt Nam/);
+  assert.match(md, /\| Microsoft Teams \(Hoa Kỳ\) \| 0101234567 \|/);
+});

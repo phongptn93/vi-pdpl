@@ -1,5 +1,9 @@
 # Lịch sử thay đổi
 
+## 0.8.1 (11/12/2026)
+
+- Cột "Mã số thuế" của bảng bên xử lý / bên nhận tự điền: Google Asia Pacific Pte Ltd 9000000415, Microsoft Regional Sales Pte Ltd 9000000045, Meta Platforms Ireland Limited 9000000327 (Thông báo 357/TB-DNL ngày 19/11/2022); OpenAI, L.L.C. 9000002042, Amazon Web Services Inc. 9000001578 (danh sách tổng hợp tới 09/2025). Nhà cung cấp nước ngoài chưa đăng ký thuế ghi "Không có MST tại Việt Nam". Khai `benNhan.<id>.maSoThue` để ghi đè (mua qua đại lý trong nước thì MST là của đại lý).
+
 ## 0.8.0 (09/12/2026)
 
 - **Lệnh `retention`** (bí danh `luu-tru`): với mỗi bảng có dữ liệu cá nhân, xếp vào một trong bốn mức: chỉ xóa mềm, không thấy xóa, xóa thật khi người dùng xóa, có job dọn theo thời hạn. Nhận xóa mềm qua lớp cha (`ISoftDeletedEntity`), `IsDeleted` / `DeletedAt`, `paranoid`, `@SQLDelete`; xóa thật qua repository, `DbSet`, `ExecuteDelete` viết nhiều dòng, `DELETE FROM`, Prisma / TypeORM / Sequelize / Django. Kèm cài đặt thời hạn lưu, chỗ tiếp nhận yêu cầu xóa của chủ thể. Căn cứ: Luật 91 Điều 14, NĐ 356 Điều 5 khoản 4, NĐ 330 Điều 39 và 44.

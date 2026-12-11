@@ -62,6 +62,27 @@ export const PROVIDERS = [
 ];
 
 // Tên miền không phải dịch vụ xử lý dữ liệu (tài liệu, lược đồ, ví dụ) — không báo là "chưa phân loại".
+/**
+ * Pháp nhân nước ngoài đã đăng ký thuế tại Việt Nam (Thông tư 80/2021/TT-BTC, MST 9000xxxxxx) — điền cột
+ * "Mã số thuế" của bảng bên xử lý / bên nhận. Pháp nhân phải KHỚP hóa đơn / hợp đồng thật: mua qua đại lý (CSP,
+ * reseller) trong nước thì bên ký hợp đồng là đại lý, MST khác. Khai `benNhan.<id>.maSoThue` để ghi đè.
+ * Kiểm ngày 11/12/2026. Nguồn: Cục Thuế DNL, Thông báo 357/TB-DNL ngày 19/11/2022 (chính thức, 39 nhà cung cấp);
+ * danh sách tổng hợp tới 09/2025 (beyondvn.com, không chính thức) cho các mã cấp sau 2022.
+ */
+const TB357 = 'Thông báo 357/TB-DNL ngày 19/11/2022 của Cục Thuế doanh nghiệp lớn';
+const DS2025 = 'danh sách nhà cung cấp nước ngoài đăng ký thuế tới 09/2025 (tổng hợp, chưa đối chiếu bản chính thức)';
+const GOOGLE = { ten: 'Google Asia Pacific Pte Ltd', mst: '9000000415', nguon: TB357 };
+const MICROSOFT = { ten: 'Microsoft Regional Sales Pte Ltd', mst: '9000000045', nguon: TB357 };
+const AWS = { ten: 'Amazon Web Services Inc.', mst: '9000001578', nguon: DS2025 };
+export const PHAP_NHAN_VN = {
+  gemini: GOOGLE, vertex: GOOGLE, 'cloud-run': GOOGLE, gcs: GOOGLE, bigquery: GOOGLE, pubsub: GOOGLE, fcm: GOOGLE, 'gmail-smtp': GOOGLE,
+  'azure-openai': MICROSOFT, teams: MICROSOFT, 'azure-devops': MICROSOFT, powerbi: MICROSOFT, 'logic-apps': MICROSOFT,
+  'o365-smtp': MICROSOFT, 'azure-blob': MICROSOFT, 'azure-sql': MICROSOFT, 'app-insights': MICROSOFT,
+  meta: { ten: 'Meta Platforms Ireland Limited', mst: '9000000327', nguon: TB357 },
+  openai: { ten: 'OpenAI, L.L.C.', mst: '9000002042', nguon: DS2025 },
+  bedrock: AWS, s3: AWS,
+};
+
 export const IGNORE_HOSTS = /(^|\.)(example\.(com|org|net|vn)|localhost|w3\.org|schemas\.(microsoft|xmlsoap|openxmlformats)\.(com|org)|json-schema\.org|github\.com|githubusercontent\.com|microsoft\.com|learn\.microsoft\.com|docs\.\w+|nuget\.org|npmjs\.(com|org)|angular\.io|mozilla\.org|tempuri\.org|acme\.com|test|invalid|purl\.org|openxmlformats\.org|apache\.org|swagger\.io|x\.vn|cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|jsdelivr\.net|unpkg\.com|stackoverflow\.com|adaptivecards\.io|tailwindcss\.com|aka\.ms|schemastore\.org|wikipedia\.org|codeplex\.com|httpbin\.org|jquery\.com|developers\.cloudflare\.com|www\.google\.com)$/i;
 
 // Hạ tầng nội bộ cụm (Kubernetes service, mạng nội bộ) — không phải bên thứ ba.

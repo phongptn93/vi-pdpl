@@ -10,6 +10,7 @@ import { filled } from './khai-bao.js';
 import { flowDiagram } from './ho-so.js';
 import { AMENDMENTS } from './law/index.js';
 import { retentionEvidence } from './retention.js';
+import { PHAP_NHAN_VN } from './providers.js';
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), 'law', 'mau');
 /**
@@ -106,6 +107,19 @@ const val = (v) => (filled(v) ? String(v) : TODO);
 const hint = (f) => (f.huongDan ? `\n  *${f.huongDan}*` : '');
 /** Chính sách do người khai viết; bằng chứng từ mã nguồn (lệnh retention) đi kèm phía dưới, không thay chính sách. */
 const withEvidence = (policy, ev) => (ev ? `${policy}\n\n${ev}` : policy);
+
+/**
+ * Ô "Mã số thuế" của bên xử lý / bên nhận: khai tay thắng; rồi pháp nhân đã đăng ký thuế tại Việt Nam (PHAP_NHAN_VN);
+ * nhà cung cấp nước ngoài chưa đăng ký ⇒ ghi rõ là không có MST Việt Nam; còn lại để trống.
+ */
+function taxCell(p, kb) {
+  const own = kb?.benNhan?.[p.id]?.maSoThue;
+  if (filled(own)) return String(own);
+  const pn = PHAP_NHAN_VN[p.id];
+  if (pn) return `${pn.mst} (${pn.ten}) — đối chiếu pháp nhân trên hóa đơn`;
+  if (p.xuyenBienGioi === 'co') return 'Không có MST tại Việt Nam (tổ chức nước ngoài chưa đăng ký thuế theo Thông tư 80/2021/TT-BTC)';
+  return TODO;
+}
 
 function recipients(snap, onlyAbroad) {
   return snap.providers.filter((p) => p.xuyenBienGioi !== 'thap' && (!onlyAbroad || p.xuyenBienGioi === 'co' || p.xuyenBienGioi === 'tuy-vung'));
@@ -223,6 +237,7 @@ function renderField(f, ctx, depth) {
         rows = ps.map((p, i) => cols.map((c) => {
           if (/^S?TT$/.test(c)) return String(i + 1);
           if (/^Tên tổ chức/.test(c)) return `${p.ten} (${p.quocGia})`;
+          if (/^Mã số thuế/.test(c)) return taxCell(p, kb);
           if (/^Hợp đồng/.test(c)) return val(kb?.benNhan?.[p.id]?.hopDong);
           if (/^Dịch vụ hợp tác/.test(c)) return `${p.nhom} — dùng ở ${p.modules.join(', ')}`;
           if (/^Ghi chú/.test(c)) return filled(kb?.benNhan?.[p.id]?.duLieuGuiDi) ? 'Dữ liệu gửi đi: xem mục luồng dữ liệu' : TODO;
