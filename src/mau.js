@@ -11,6 +11,7 @@ import { flowDiagram } from './ho-so.js';
 import { AMENDMENTS } from './law/index.js';
 import { retentionEvidence } from './retention.js';
 import { PHAP_NHAN_VN } from './providers.js';
+import { regionFor } from './hosting.js';
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), 'law', 'mau');
 /**
@@ -121,6 +122,12 @@ function taxCell(p, kb) {
   return TODO;
 }
 
+/** Vùng xử lý của bên nhận: khai tay thắng; rồi vùng đọc từ cấu hình triển khai (ghi rõ nguồn, cần xác nhận); còn lại nơi đặt trụ sở theo công bố chung. */
+function hostedRegion(p, snap) {
+  const found = regionFor(p.id, snap?.hosting);
+  return found ? `${found} — theo cấu hình triển khai, cần xác nhận` : p.quocGia;
+}
+
 function recipients(snap, onlyAbroad) {
   return snap.providers.filter((p) => p.xuyenBienGioi !== 'thap' && (!onlyAbroad || p.xuyenBienGioi === 'co' || p.xuyenBienGioi === 'tuy-vung'));
 }
@@ -147,7 +154,7 @@ function collectionBlock(snap) {
 function recipientTable(snap, kb, onlyAbroad) {
   const ps = recipients(snap, onlyAbroad);
   return ['| Bên | Nơi xử lý | Dữ liệu gửi đi | Thời gian lưu tại bên nhận | Dùng để huấn luyện |', '|---|---|---|---|---|',
-    ...ps.map((p) => { const b = kb?.benNhan?.[p.id] ?? {}; return `| ${p.ten} | ${filled(b.vungXuLy) ? b.vungXuLy : p.quocGia} | ${val(b.duLieuGuiDi).replace(/\|/g, '/')} | ${val(b.thoiGianLuuTaiBenNhan)} | ${val(b.dungDeHuanLuyen)} |`; })].join('\n');
+    ...ps.map((p) => { const b = kb?.benNhan?.[p.id] ?? {}; return `| ${p.ten} | ${filled(b.vungXuLy) ? b.vungXuLy : hostedRegion(p, snap)} | ${val(b.duLieuGuiDi).replace(/\|/g, '/')} | ${val(b.thoiGianLuuTaiBenNhan)} | ${val(b.dungDeHuanLuyen)} |`; })].join('\n');
 }
 
 function yesNo(options, yes) {

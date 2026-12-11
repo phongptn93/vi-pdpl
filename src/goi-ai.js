@@ -17,8 +17,32 @@ const EXTS = new Set(['.cs', '.ts', '.js', '.mjs', '.py', '.java', '.kt', '.go']
 const LLM_HOSTS = PROVIDERS.filter((p) => p.nhom === 'llm');
 const SDK = /\b(new\s+(OpenAI|Anthropic|AzureOpenAIClient|OpenAIClient|AnthropicClient|ChatOpenAI|ChatAnthropic|GoogleGenerativeAI)\b|chat\.completions\.create|messages\.create|generateContent\s*\(|GenerativeModel\s*\(|ChatCompletion\.create|IChatClient|IChatCompletionService|Kernel\.CreateBuilder)/;
 const MULTIMODAL = /(image_url|input_image|ImageBlock|Base64Image|inline_?[dD]ata|"type"\s*:\s*"image"|data:\$?\{?[\w.]*[mM]edia[tT]ype|application\/pdf)/;
-const REDACT_FN = /\b(\w*(?:Redact|Mask|Anonymi[sz]e|Pseudonymi[sz]e|Scrub|Deidentif\w*|Pii\w*Filter|StripPii)\w*)\s*\(/g;
+const REDACT_FN = /\b(\w*(?:Redact|Mask|Anonymi[sz]e|Pseudonymi[sz]e|Tokeni[sz]e|Scrub|Deidentif\w*|Pii\w*Filter|StripPii)\w*)\s*\(/g;
+
+/** Phép thay thế nội dung: thân hàm phải làm việc này thì mới là "che". Tên hàm hay tên biến có chữ Mask / Pii thì chưa đủ. */
+const REPLACE_OP = /\.Replace\s*\(|Regex\.|\.replace\s*\(|re\.sub\s*\(|\.sub\s*\(|\.gsub\s*\(|new\s+string\s*\(\s*['"]\*|['"]\*{2,}['"]|\bToken\s*\(|\.Substring\s*\(/;
+const PII_WORDS = /(phone|email|cccd|cmnd|fullname|hoten|sodienthoai|identity\s*number|national\s*id|personal\s*data|du\s*lieu\s*ca\s*nhan|dữ liệu cá nhân|số điện thoại)/i;
+
+/** Thân hàm bắt đầu tại `from`: khối {…} cân ngoặc, hoặc biểu thức sau => đến dấu ; — null nếu không thấy. */
+function functionBody(src, from) {
+  const sig = /\)\s*(?:where[^{=]*)?(\{|=>)/g;
+  sig.lastIndex = from;
+  const m = sig.exec(src);
+  if (!m || m.index - from > 400) return null;
+  if (m[1] === '=>') {
+    const end = src.indexOf(';', m.index);
+    return src.slice(m.index, end < 0 ? m.index + 600 : end);
+  }
+  let depth = 0;
+  for (let i = m.index + m[0].length - 1; i < src.length; i++) {
+    if (src[i] === '{') depth++;
+    else if (src[i] === '}' && --depth === 0) return src.slice(m.index, i + 1);
+  }
+  return src.slice(m.index, m.index + 3000);
+}
 const SECRET_ONLY = /(secret|token|apikey|api_key|password|credential|cipher)/i;
+/** "Tokenize" là thay bằng mã tạm, không phải token bí mật: bỏ khỏi chuỗi trước khi xét chữ "token". */
+const secretish = (text) => SECRET_ONLY.test(String(text).replace(/Tokeni[sz]w*/gi, ''));
 const DECL = /\b(?:class|interface|record|struct)\s+([A-Z]\w{3,})/g;
 const IDENT = /\b([A-Za-z_][A-Za-z0-9_]{2,})\b/g;
 
@@ -102,6 +126,15 @@ export function goiAi(root, { depth = 4 } = {}) {
   }
 
   const zone = [...seen];
+  const declIdx = new Map();
+  for (const f of live) for (const m of contents.get(f).matchAll(DECL)) (declIdx.get(m[1]) ?? declIdx.set(m[1], []).get(m[1])).push(f);
+  // Tệp cài đặt của một interface (DI chỉ nhắc interface, cài đặt nằm tệp khác): tên cơ sở → các tệp khai báo lớp dẫn xuất từ nó.
+  const implIdx = new Map();
+  for (const f of live) {
+    for (const m of contents.get(f).matchAll(/\b(?:class|record|struct)\s+\w+(?:<[^>]*>)?(?:\([^)]*\))?\s*:\s*([^{]+)\{/g)) {
+      for (const b of m[1].match(/\b[A-Z]\w{3,}\b/g) ?? []) (implIdx.get(b) ?? implIdx.set(b, []).get(b)).push(f);
+    }
+  }
   const idents = [];
   const redactors = new Map();
   let multimodal = false;
@@ -110,7 +143,23 @@ export function goiAi(root, { depth = 4 } = {}) {
     if (MULTIMODAL.test(src)) multimodal = true;
     for (const [name, k] of personalIdents(src)) idents.push({ file: relative(root, f), name, line: k.line, loai: k.loai, muc: k.muc, diem: k.diem });
     for (const m of src.matchAll(REDACT_FN)) {
+      if (declIdx.has(m[1])) continue; // tên lớp (hàm khởi tạo), không phải hàm che
       if (!redactors.has(m[1])) redactors.set(m[1], { name: m[1], file: relative(root, f), chiBiMat: SECRET_ONLY.test(m[1]) || SECRET_ONLY.test(src.slice(Math.max(0, m.index - 600), m.index)) });
+    }
+  }
+  // Bước che thường nằm ở lớp mà cổng gọi AI gọi XUỐNG (một bộ lọc / guard được tiêm vào), không phải ở nơi gọi cổng.
+  // Vùng ở trên chỉ lần ngược lên trên, nên thêm một tầng xuống: kiểu được nhắc tới trong tệp điểm gọi và tệp gọi trực tiếp chúng.
+  const below = new Set();
+  for (const f of [...layers[0], ...(layers[1] ?? [])]) {
+    for (const n of idx.get(f) ?? []) {
+      if (common.has(n)) continue;
+      for (const g of [...(declIdx.get(n) ?? []), ...(implIdx.get(n) ?? [])]) if (!seen.has(g)) below.add(g);
+    }
+  }
+  for (const f of below) {
+    for (const m of contents.get(f).matchAll(REDACT_FN)) {
+      if (declIdx.has(m[1])) continue; // tên lớp (hàm khởi tạo), không phải hàm che
+      if (!redactors.has(m[1])) redactors.set(m[1], { name: m[1], file: relative(root, f), chiBiMat: false });
     }
   }
   // Hàm che: tìm định nghĩa, phân loại theo BẰNG CHỨNG trong thân định nghĩa.
@@ -119,12 +168,16 @@ export function goiAi(root, { depth = 4 } = {}) {
   for (const r of redactors.values()) {
     const def = live.find((f) => new RegExp(`\\b(static\\s+)?[\\w<>\\[\\]?]+\\s+${r.name}\\s*\\(|function\\s+${r.name}\\b|def\\s+${r.name}\\b`).test(contents.get(f)));
     const src = def ? contents.get(def) : '';
-    // Tệp ngắn (lớp tiện ích như SecretRedactor) ⇒ đọc cả tệp: mẫu che thường khai báo PHÍA TRÊN hàm.
+    // Hai bằng chứng, cả hai bắt buộc để tính là che dữ liệu cá nhân:
+    //   1. THÂN HÀM thật sự thay thế nội dung (Replace / Regex / sub …): hàm chỉ gắn thẻ theo dõi mà tên có chữ "Mask" thì không che gì;
+    //   2. mẫu nhận dạng nói về dữ liệu cá nhân (điện thoại, email, CCCD…), nằm trong thân hàm hoặc trong tệp (mẫu thường khai báo PHÍA TRÊN hàm).
     const at = def ? src.search(new RegExp(`\\b${r.name}\\s*\\(`)) : -1;
-    const body = src.length < 6000 ? src : at >= 0 ? src.slice(Math.max(0, at - 1500), at + 2500) : '';
+    const fnBody = def && at >= 0 ? functionBody(src, at) : null;
+    const acts = fnBody ? REPLACE_OP.test(fnBody) : false;
+    const body = src.length < 12000 ? src : at >= 0 ? src.slice(Math.max(0, at - 2500), at + 2500) : '';
     r.dinhNghia = def ? relative(root, def) : null;
-    r.loai = /(phone|email|cccd|cmnd|fullname|hoten|sodienthoai|identity\s*number|pii|personal\s*data|du\s*lieu\s*ca\s*nhan|dữ liệu cá nhân|số điện thoại)/i.test(body) ? 'ca-nhan'
-      : SECRET_ONLY.test(body) || SECRET_ONLY.test(r.name) ? 'bi-mat' : 'khac';
+    r.loai = acts && PII_WORDS.test(`${fnBody}\n${body}`) ? 'ca-nhan'
+      : secretish(body) || secretish(r.name) ? 'bi-mat' : 'khac';
     r.chiBiMat = r.loai === 'bi-mat';
   }
   return {

@@ -39,7 +39,12 @@ export function freshness(today = new Date()) {
   const last = SOURCES.traVanBanMoi?.ngay ?? null;
   const days = last ? Math.floor((today - new Date(last)) / 86_400_000) : null;
   const limit = SOURCES.hanTraLai ?? 30;
-  return { lastSearch: last, days, limit, overdue: days === null || days > limit };
+  // Danh sách phụ (không phải văn bản luật nhưng điền thẳng vào hồ sơ, vd mã số thuế nhà cung cấp nước ngoài): mỗi danh sách có hạn riêng.
+  const phu = (SOURCES.danhSachPhu ?? []).map((d) => {
+    const ngay = Math.floor((today - new Date(d.kiemNgay)) / 86_400_000);
+    return { id: d.id, ten: d.ten, kiemNgay: d.kiemNgay, days: ngay, limit: d.hanNgay, overdue: ngay > d.hanNgay };
+  });
+  return { lastSearch: last, days, limit, overdue: days === null || days > limit || phu.some((d) => d.overdue), phu };
 }
 
 /** Bảng sửa đổi (rỗng nếu chưa có văn bản sửa đổi nào). */

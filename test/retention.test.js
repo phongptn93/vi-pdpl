@@ -116,3 +116,48 @@ test('dpia Mẫu 10: mục lưu trữ / xóa hủy kèm bằng chứng từ mã 
   assert.doesNotMatch(renderMau('10', { version: 1, inventory: [], providers: [] }, null, { ngay: '2026-12-09' }), /Theo mã nguồn \(máy đọc/);
   assert.match(retentionEvidence(r, 'xoa-huy'), /Không thấy chức năng tiếp nhận yêu cầu xóa/);
 });
+
+test('retention: hàm xóa tổng quát Remove<T>(IRepository<T>) được lần theo lời gọi; job có công tắc mặc định tắt được ghi rõ', () => {
+  const r = retention(fixture({
+    'Plugins/App/Entities/Base.cs': 'public interface ISoftDeletedEntity { bool IsDeleted { get; set; } }',
+    'Plugins/App/Entities/Member.cs': 'public class Member : BaseEntity, ISoftDeletedEntity { public bool IsDeleted { get; set; } public string Email { get; set; } }',
+    'Plugins/App/Entities/Recipient.cs': 'public class Recipient : BaseEntity, ISoftDeletedEntity { public bool IsDeleted { get; set; } public string DisplayName { get; set; } public string Phone { get; set; } }',
+    'Plugins/App/Services/PurgeJob.cs': `public sealed class Opts { public bool Enabled { get; init; } }
+public class Retention {
+  private readonly IRepository<Member> _members;
+  private readonly IRepository<Recipient> _recipients;
+  private readonly Opts _options;
+  public async Task<int> PurgeAsync() {
+    if (!_options.Enabled) return 0;
+    var n = await RemoveAsync(_members, DateTime.UtcNow);
+    n += await RemoveAsync(_recipients, DateTime.UtcNow);
+    return n;
+  }
+  private async Task<int> RemoveAsync<T>(IRepository<T> repository, DateTime cutoff) where T : BaseEntity, ISoftDeletedEntity {
+    return await repository.Table
+        .IgnoreQueryFilters()
+        .Where(x => x.IsDeleted && x.UpdatedDate < cutoff)
+        .ExecuteDeleteAsync();
+  }
+}`,
+  }));
+  const by = Object.fromEntries(r.bang.map((b) => [b.entity, b]));
+  assert.equal(by.Member.tinhTrang, 'co-don-theo-han');
+  assert.equal(by.Recipient.tinhTrang, 'co-don-theo-han');
+  assert.equal(by.Member.tatMacDinh, true, 'công tắc Enabled không mặc định bật');
+  assert.equal(r.tomTat.donTatMacDinh, 2);
+});
+
+test('retention: công tắc mặc định BẬT thì không đánh dấu tắt mặc định', () => {
+  const r = retention(fixture({
+    'Plugins/App/Entities/Base.cs': 'public interface ISoftDeletedEntity { bool IsDeleted { get; set; } }',
+    'Plugins/App/Entities/Member.cs': 'public class Member : BaseEntity, ISoftDeletedEntity { public bool IsDeleted { get; set; } public string Email { get; set; } }',
+    'Plugins/App/Services/PurgeJob.cs': `public sealed class Opts { public bool Enabled { get; init; } = true; }
+public class Retention {
+  private readonly IRepository<Member> _members; private readonly Opts _options;
+  public async Task<int> PurgeAsync() { if (!_options.Enabled) return 0; return await RemoveAsync(_members); }
+  private async Task<int> RemoveAsync<T>(IRepository<T> repository) where T : BaseEntity { return await repository.Table.Where(x => x.IsDeleted).ExecuteDeleteAsync(); }
+}`,
+  }));
+  assert.equal(r.bang.find((b) => b.entity === 'Member').tatMacDinh, false);
+});

@@ -20,10 +20,22 @@ const HARD_LINE = /\.(Delete\w*|Remove\w*|ExecuteDelete\w*|HardDelete\w*|delete\
 /** Dấu hiệu tệp chạy theo lịch (job nền). */
 const JOB_FILE = /RecurringJob\.AddOrUpdate|:\s*BackgroundService\b|\bIHostedService\b|\[AutomaticRetry|@Scheduled\b|@Cron\b|cron\.schedule|node-cron|schedule\.every|beat_schedule|@periodic_task|\bIJob\b/;
 const JOB_NAME = /(Job|Worker|Cleanup|Purge|Retention|Housekeeping|Janitor)\.(cs|ts|js|py|java|kt)$/i;
+/** Thân khối {…} đầu tiên sau vị trí `from` (cân ngoặc); null nếu không thấy trong 400 ký tự. */
+function bodyOf(src, from) {
+  const open = src.indexOf('{', from);
+  if (open < 0 || open - from > 400) return null;
+  let depth = 0;
+  for (let i = open; i < src.length; i++) {
+    if (src[i] === '{') depth++;
+    else if (src[i] === '}' && --depth === 0) return src.slice(open, i + 1);
+  }
+  return src.slice(open, open + 3000);
+}
+
 /** Tên hàm / lớp cho thấy việc dọn theo thời hạn. */
 const PURGE_NAME = /purge|cleanup|clean_?up|expire|retention|housekeep|prune|sweep|janitor/i;
 /** Cài đặt thời hạn lưu. */
-const RETENTION_SETTING = /\b(\w*(?:Retention|PurgeAfter|KeepDays|DeleteAfter|ExpireAfter|TtlDays|TimeToLive|MaxAgeDays)\w*|expireAfterSeconds|ThoiHanLuu\w*)\b/;
+const RETENTION_SETTING = /\b(\w*(?:Retention|PurgeAfter|KeepDays|DeleteAfter|ExpireAfter|TtlDays|TimeToLive|MaxAgeDays|SoftDeleted\w*Days|AuditIp\w*Days|Purge\w*Days)\w*|expireAfterSeconds|ThoiHanLuu\w*)\b/;
 /** Thao tác khử nhận dạng / ẩn danh hóa. */
 const ANONYMIZE = /\b\w*(Anonymi[sz]e|Pseudonymi[sz]e|Deidentif\w*|KhuNhanDang)\w*\b/i;
 /** Điểm cho chủ thể yêu cầu xóa (xóa tài khoản, quên tôi). */
@@ -127,6 +139,28 @@ export function retention(root) {
     const isSql = f.endsWith('.sql');
     const script = isSql && /[\\/](Database|db|scripts?|migrations?|seed\w*)[\\/]/i.test(f);
 
+    // Job chỉ chạy khi có công tắc: `if (!options.Enabled) return;` và công tắc đó không mặc định bật ⇒ "có job nhưng tắt mặc định".
+    const gated = /if\s*\(\s*!\s*[\w.]*\bEnabled\s*\)\s*return/.test(src);
+    const defaultOff = gated && !/\bEnabled\s*\{\s*get;\s*(?:init|set);\s*\}\s*=\s*true/.test(src);
+    // Hàm xóa tổng quát `Remove<T>(IRepository<T> repo, …)` xóa qua tham số repo; nơi gọi truyền kho cụ thể, nên phải lần theo lời gọi.
+    const helpers = [];
+    if (f.endsWith('.cs')) {
+      for (const m of src.matchAll(/\b(\w+)\s*<\s*(\w+)\s*>\s*\(\s*(?:this\s+)?(?:I\w*Repository|DbSet)\s*<\s*\2\s*>\s+(\w+)/g)) {
+        const body = bodyOf(src, m.index);
+        if (body && new RegExp(`\\b${m[3]}\\b[\\s\\S]{0,500}?\\.\\s*(?:${HARD_VERB_CS})\\s*\\(`).test(body)) helpers.push(m[1]);
+      }
+      for (const name of new Set(helpers)) {
+        lines.forEach((line, i) => {
+          if (/^\s*(\/\/|\*)/.test(line)) return;
+          const call = new RegExp(`\\b${name}\\s*\\(\\s*(\\w+)\\s*[,)]`).exec(line);
+          const entity = call ? varMap.get(call[1]) : null;
+          if (!entity) return;
+          const ham = enclosingName(lines, i);
+          push(entity, { file: rel, line: i + 1, kieu: jobFile || PURGE_NAME.test(ham) || PURGE_NAME.test(f) ? 'don-theo-han' : 'xoa-that', ham, module: moduleOf(f), tatMacDinh: defaultOff });
+        });
+      }
+    }
+
     lines.forEach((line, i) => {
       if (/^\s*(\/\/|\*|#|--)/.test(line)) return;
       if (!HARD_LINE.test(line)) return;
@@ -155,7 +189,7 @@ export function retention(root) {
       if (!hits.length) return;
       const ham = enclosingName(lines, i);
       const kieu = script ? 'script' : jobFile || PURGE_NAME.test(ham) || PURGE_NAME.test(f) ? 'don-theo-han' : 'xoa-that';
-      for (const e of new Set(hits)) push(e, { file: rel, line: i + 1, kieu, ham, module: moduleOf(f) });
+      for (const e of new Set(hits)) push(e, { file: rel, line: i + 1, kieu, ham, module: moduleOf(f), tatMacDinh: defaultOff });
     });
 
     lines.forEach((l, i) => {
@@ -189,8 +223,10 @@ export function retention(root) {
     return {
       module: t.module, table: t.table, entity: t.entity, file: relative(root, t.file),
       soCot: t.cot.length, cot: t.cot, nhayCam: t.nhayCam, xoaMem, tinhTrang,
+      // có job dọn nhưng job chỉ chạy khi bật công tắc và công tắc mặc định tắt: dữ liệu vẫn nằm đó cho tới khi ai đó bật
+      tatMacDinh: don.length > 0 && don.every((x) => x.tatMacDinh),
       // script SQL vận hành (Database/, migrations/) chỉ ghi kèm: chạy tay một lần, không phải cơ chế xóa
-      bangChung: [...don, ...that, ...script].slice(0, 5).map(({ module, ...x }) => x),
+      bangChung: [...don, ...that, ...script].slice(0, 5).map(({ module, tatMacDinh, ...x }) => x),
     };
   }).sort((a, b) => RANK[a.tinhTrang] - RANK[b.tinhTrang] || Number(b.nhayCam) - Number(a.nhayCam) || b.soCot - a.soCot);
 
@@ -207,6 +243,7 @@ export function retention(root) {
       chuaThayXoa: count('chua-thay-xoa'),
       xoaThatThuCong: count('xoa-that-thu-cong'),
       coDonTheoHan: count('co-don-theo-han'),
+      donTatMacDinh: bang.filter((b) => b.tatMacDinh).length,
       nhayCamKhongDon: bang.filter((b) => b.nhayCam && b.tinhTrang !== 'co-don-theo-han').length,
     },
   };

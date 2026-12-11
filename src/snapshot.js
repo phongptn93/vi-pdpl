@@ -7,6 +7,8 @@
 import { inventory, moduleOf } from './inventory.js';
 import { flows } from './flows.js';
 import { thuThap } from './thu-thap.js';
+import { hosting } from './hosting.js';
+import { retention } from './retention.js';
 
 export const SNAPSHOT_VERSION = 1;
 
@@ -20,6 +22,15 @@ export function buildSnapshot(root, { internal = [], giaoDien = null } = {}) {
     .map((p) => ({ id: p.id, ten: p.ten, nhom: p.nhom, quocGia: p.quocGia, xuyenBienGioi: p.xuyenBienGioi, modules: [...new Set(p.refs.map((r) => moduleOf(r.file)))].sort() }))
     .sort((a, b) => a.id.localeCompare(b.id));
   const snap = { version: SNAPSHOT_VERSION, tool: 'vi-pdpl', inventory: inv, providers: prov };
+  // Hạ tầng và lưu trữ: thêm vào ảnh chụp (khóa mới, ảnh chụp cũ không có thì bỏ qua khi so sánh).
+  const host = hosting(root);
+  snap.hosting = {
+    vung: host.vung.map(({ nhaCungCap, vung, noi, quocGia, trongNuoc }) => ({ nhaCungCap, vung, noi, quocGia, trongNuoc })).sort((a, b) => `${a.nhaCungCap}.${a.vung}`.localeCompare(`${b.nhaCungCap}.${b.vung}`)),
+    smtp: host.smtp.map(({ host: h, dichVu }) => ({ host: h, dichVu })).sort((a, b) => a.host.localeCompare(b.host)),
+  };
+  snap.luuTru = retention(root).bang
+    .map(({ module, table, tinhTrang, tatMacDinh }) => ({ module, table, tinhTrang, ...(tatMacDinh ? { tatMacDinh } : {}) }))
+    .sort((a, b) => `${a.module}.${a.table}`.localeCompare(`${b.module}.${b.table}`));
   if (giaoDien) {
     snap.thuThap = thuThap(giaoDien)
       .map(({ screen, field, loai, muc, diem, via }) => ({ screen, field, loai, muc, via, ...(diem ? { diem } : {}) }))
@@ -38,6 +49,48 @@ function collectionItems(base, cur) {
   const items = notable.map((r) => ({ muc: 'can-xem', noiDung: `Giao diện thu thập mới: ${r.loai} ở màn ${r.screen}`, canCu: r.muc === 'nhay-cam' ? ['ND356.nhay-cam.danh-muc', 'ND356.dgtd.cap-nhat'] : ['ND356.dgtd.cap-nhat'] }));
   const rest = added.length - notable.length;
   if (rest) items.push({ muc: 'ghi-nhan', noiDung: `${rest} ô nhập / tải tệp mới có dữ liệu cá nhân cơ bản trên giao diện`, canCu: [] });
+  return items;
+}
+
+/** Vùng hạ tầng mới ngoài lãnh thổ, máy chủ thư mới: dữ liệu có thể đã đổi nơi nằm. Chỉ so khi cả hai ảnh chụp có mục hạ tầng. */
+function hostingItems(base, cur) {
+  if (!base.hosting || !cur.hosting) return [];
+  const items = [];
+  const had = new Set(base.hosting.vung.map((v) => `${v.nhaCungCap}|${v.vung}`));
+  for (const v of cur.hosting.vung.filter((x) => !had.has(`${x.nhaCungCap}|${x.vung}`) && !x.trongNuoc)) {
+    items.push({
+      muc: 'can-cap-nhat',
+      noiDung: `Hạ tầng thêm vùng ngoài lãnh thổ Việt Nam: ${v.vung}${v.quocGia ? ` (${v.quocGia})` : ''} — dữ liệu đặt ở vùng này là dữ liệu xuyên biên giới`,
+      canCu: ['L91.xuyen-bien-gioi.cac-truong-hop', 'ND356.xuyen-bien-gioi.ho-so-dgtd', 'ND356.dgtd.cap-nhat'],
+    });
+  }
+  const hadSmtp = new Set(base.hosting.smtp.map((x) => x.host));
+  for (const m of cur.hosting.smtp.filter((x) => !hadSmtp.has(x.host))) {
+    items.push({ muc: 'can-xem', noiDung: `Cấu hình gửi thư qua ${m.host} (${m.dichVu}) — thêm bên xử lý nếu máy chủ đặt ngoài Việt Nam`, canCu: ['L91.xuyen-bien-gioi.cac-truong-hop'] });
+  }
+  return items;
+}
+
+const RANK_LUU_TRU = { 'co-don-theo-han': 3, 'xoa-that-thu-cong': 2, 'chua-thay-xoa': 1, 'chi-xoa-mem': 0 };
+
+/** Bảng mới chỉ xóa mềm / không thấy xóa, và bảng mất cơ chế xóa đã có: nợ lưu trữ không được tăng lên âm thầm. */
+function retentionItems(base, cur) {
+  if (!base.luuTru || !cur.luuTru) return [];
+  const key = (r) => `${r.module}.${r.table}`;
+  const before = new Map(base.luuTru.map((r) => [key(r), r]));
+  const items = [];
+  const weak = cur.luuTru.filter((r) => !before.has(key(r)) && RANK_LUU_TRU[r.tinhTrang] <= 1);
+  if (weak.length) {
+    items.push({
+      muc: 'can-xem',
+      noiDung: `Bảng mới có dữ liệu cá nhân nhưng chưa có cách xóa thật hoặc job dọn theo thời hạn: ${weak.map(key).join(', ')}`,
+      canCu: ['L91.dieu-14', 'ND330.nguyen-tac-xu-ly.vi-pham'],
+    });
+  }
+  const regressed = cur.luuTru.filter((r) => before.has(key(r)) && RANK_LUU_TRU[r.tinhTrang] < RANK_LUU_TRU[before.get(key(r)).tinhTrang]);
+  if (regressed.length) {
+    items.push({ muc: 'can-xem', noiDung: `Bảng mất cơ chế xóa đã có: ${regressed.map(key).join(', ')}`, canCu: ['L91.dieu-14'] });
+  }
   return items;
 }
 
@@ -141,6 +194,7 @@ export function diffSnapshots(base, cur) {
   if (renames.size) items.push({ muc: 'ghi-nhan', noiDung: `Đổi tên bảng (không phải dữ liệu mới): ${[...renames].map(([n, o]) => `${o.replace(/\.[^.]+$/, '').split('.').pop()}: ${o.split('.').pop()} → ${n.split('.').pop()}`).join(', ')}`, canCu: [] });
   for (const p of providersRemoved) items.push({ muc: 'ghi-nhan', noiDung: `Không còn thấy ${p.ten} trong mã — cập nhật hồ sơ nếu đã ngừng chuyển dữ liệu`, canCu: ['ND356.dgtd.cap-nhat'] });
 
+  items.push(...hostingItems(base, cur), ...retentionItems(base, cur));
   items.push(...collectionItems(base, cur));
   return { items, providersAdded, providersRemoved, columnsAdded, columnsRemoved, sensitiveAdded, renames: Object.fromEntries(renames) };
 }

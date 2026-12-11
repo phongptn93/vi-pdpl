@@ -10,6 +10,16 @@
     ],
     "ketQua": "Thấy NĐ 392/2026/NĐ-CP (sửa NĐ 356) — đã đưa vào kho. Chưa thấy thông tư hướng dẫn."
   },
+  "danhSachPhu": [
+    {
+      "id": "nha-cung-cap-nuoc-ngoai-co-mst",
+      "ten": "Nhà cung cấp nước ngoài đã đăng ký thuế tại Việt Nam (mã số thuế 9000xxxxxx, Thông tư 80/2021/TT-BTC)",
+      "dungO": "src/providers.js, PHAP_NHAN_VN: cột \"Mã số thuế\" của bảng bên xử lý / bên nhận ở Mẫu 09, Mẫu 10",
+      "kiemNgay": "2026-12-11",
+      "hanNgay": 90,
+      "nguon": "Thông báo 357/TB-DNL ngày 19/11/2022 của Cục Thuế doanh nghiệp lớn (39 nhà cung cấp, chính thức); danh sách tổng hợp tới 09/2025 cho các mã cấp sau; tra lại tại etaxvn.gdt.gov.vn"
+    }
+  ],
   "hanTraLai": 30,
   "vanBan": [
     { "so": "91/2025/QH15", "ten": "Luật Bảo vệ dữ liệu cá nhân", "banHanh": "2025-06-26", "hieuLuc": "2026-01-01", "trangThai": "con-hieu-luc", "trongKho": "toan-van" },

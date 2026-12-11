@@ -16,6 +16,7 @@ import { DETECTORS } from '../src/detectors.js';
 import { LAW, lawStatus, cite, searchLaw, resolve, AMENDMENTS, SOURCES, freshness } from '../src/law/index.js';
 import { inventory, summarize } from '../src/inventory.js';
 import { flows } from '../src/flows.js';
+import { hosting } from '../src/hosting.js';
 import { c, pad, wrap, paint, SYM, citeShort, citeList, outputMode } from '../src/term.js';
 import { thuThap } from '../src/thu-thap.js';
 import { goiAi } from '../src/goi-ai.js';
@@ -46,7 +47,7 @@ function lawFooter() {
   if (st.unverified) lines.push(`⚠ ${st.unverified} mục chưa soát lại sau khi chép (xem trường kiemTra).`);
   if (st.amended) lines.push(`(${st.amended} mục đã có văn bản sửa đổi — trích dẫn tự dùng bản đang hiệu lực.)`);
   if (st.stale) lines.push(`⚠ Kho đối chiếu lần cuối ${st.oldest}, quá 90 ngày — kiểm tra văn bản mới.`);
-  { const f = freshness(); if (f.overdue) lines.push(`⚠ Tra văn bản mới lần cuối ${f.lastSearch ?? 'chưa từng'} — quá ${f.limit} ngày: có thể đã có văn bản sửa đổi chưa vào kho (vi-pdpl law --status).`); }
+  { const f = freshness(); for (const d of f.phu.filter((x) => x.overdue)) lines.push(`⚠ ${d.ten.split(' (')[0]}: kiểm lần cuối ${d.kiemNgay}, quá ${d.limit} ngày — mã số thuế điền vào hồ sơ có thể đã đổi.`); if (f.days === null || f.days > f.limit) lines.push(`⚠ Tra văn bản mới lần cuối ${f.lastSearch ?? 'chưa từng'} — quá ${f.limit} ngày: có thể đã có văn bản sửa đổi chưa vào kho (vi-pdpl law --status).`); }
   return lines.join(' ');
 }
 
@@ -99,11 +100,24 @@ function cmdInventory() {
   console.log(lawFooter());
 }
 
+/** Hạ tầng đặt ở đâu và thư gửi qua ai: thứ nằm trong cấu hình triển khai, không phải URL trong mã. */
+function printHosting(h) {
+  if (!h.vung.length && !h.trongNuoc.length && !h.smtp.length && !h.dungEmail.length) return;
+  const at = (r) => `${r.file.replace(/\\/g, '/')}:${r.line}`;
+  console.log('\n## Hạ tầng và thư điện tử (theo cấu hình trong repo)\n');
+  for (const v of h.vung) console.log(`- ${v.ten}: vùng \`${v.vung}\`${v.noi ? ` (${v.noi}, ${v.quocGia})` : ''} — ngoài lãnh thổ Việt Nam, dữ liệu đặt ở đây là dữ liệu xuyên biên giới (${cite('L91.xuyen-bien-gioi.cac-truong-hop')}). ${at(v.refs[0])}`);
+  for (const v of h.trongNuoc) console.log(`- ${v.ten}: nhà cung cấp đặt tại Việt Nam (theo tên trong cấu hình), xác nhận nơi đặt dữ liệu thật. ${at(v.refs[0])}`);
+  for (const s of h.smtp) console.log(`- Gửi thư qua \`${s.host}\` (${s.dichVu}). ${at(s.refs[0])}`);
+  if (h.dungEmail.length && !h.smtp.length) console.log('- Mã có gửi email nhưng **không thấy máy chủ SMTP trong cấu hình của repo**: khai theo môi trường hoặc theo từng tenant. Hỏi vận hành, rồi ghi dịch vụ đó vào `khai-bao.json`.');
+  console.log('\nChỉ đọc cấu hình trong repo; biến môi trường và cấu hình nhập trong cơ sở dữ liệu thì máy không thấy.');
+}
+
 function cmdFlows() {
   const root = positional()[0] ?? '.';
   const internal = (flag('--internal') ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
   const { providers, unknown } = flows(root, { internal });
-  if (json) return console.log(JSON.stringify({ providers: providers.map((p) => ({ ...p, refs: p.refs.map((r) => ({ ...r, file: relative(root, r.file) })) })), unknown }, null, 2));
+  const host = hosting(root);
+  if (json) return console.log(JSON.stringify({ providers: providers.map((p) => ({ ...p, refs: p.refs.map((r) => ({ ...r, file: relative(root, r.file) })) })), unknown, hosting: host }, null, 2));
   console.log(`# Luồng dữ liệu ra dịch vụ bên ngoài — ${root}\n\n${DISCLAIMER}\n`);
   console.log('| Dịch vụ | Nhóm | Nơi xử lý | Xuyên biên giới | Tham chiếu | Ví dụ |\n|---|---|---|---|---|---|');
   for (const p of providers) {
@@ -120,6 +134,7 @@ function cmdFlows() {
     console.log(`- Xem các trường hợp được miễn: ${cite('L91.xuyen-bien-gioi.mien')}; ${cite('ND356.xuyen-bien-gioi.mien-dgtd')}.`);
   }
   if (tv.length) console.log(`\n❓ ${tv.length} dịch vụ phụ thuộc vùng triển khai (${tv.map((p) => p.ten).join(', ')}): ghi rõ vùng thực tế trong hồ sơ.`);
+  printHosting(host);
   if (unknown.length) {
     console.log(`\n## Tên miền chưa phân loại (${unknown.length})\n`);
     for (const u of unknown.slice(0, 25)) console.log(`- ${u.host} ×${u.refs.length} — ${relative(root, u.refs[0].file)}:${u.refs[0].line}`);
@@ -156,7 +171,9 @@ function printLawStatus() {
   }
   const f = freshness();
   const line = `Tra văn bản mới gần nhất: ${f.lastSearch ?? 'chưa từng'}${f.days !== null ? ` (${f.days} ngày trước, hạn tra lại ${f.limit} ngày)` : ''}`;
-  console.log(`\n${f.overdue ? c.redBold(`× ${line} — QUÁ HẠN`) : c.green(`✓ ${line}`)}`);
+  const luatQuaHan = f.days === null || f.days > f.limit;
+  console.log(`\n${luatQuaHan ? c.redBold(`× ${line} — QUÁ HẠN`) : c.green(`✓ ${line}`)}`);
+  for (const d of f.phu) console.log(d.overdue ? c.redBold(`× ${d.ten}: kiểm lần cuối ${d.kiemNgay} (${d.days} ngày trước, hạn ${d.limit} ngày) — QUÁ HẠN`) : c.green(`✓ ${d.ten.split(' (')[0]}: kiểm lần cuối ${d.kiemNgay} (${d.days} ngày trước, hạn ${d.limit} ngày)`));
   console.log(c.gray('Kho không tự biết văn bản mới ban hành. Quá hạn ⇒ tra văn bản sửa đổi / hướng dẫn mới của Luật 91/2025/QH15'));
   console.log(c.gray('và các nghị định trên trước khi lập hồ sơ; có văn bản mới thì cập nhật kho, rồi ghi ngày tra vào src/law/van-ban.json.'));
 }
@@ -423,14 +440,14 @@ const RETENTION_LIMIT = 'Chỉ đọc mã nguồn: job dọn chạy ngoài repo 
 function printRetentionText(r, root) {
   const t = r.tomTat;
   console.log(`${c.bold('vi-pdpl retention')} ${c.gray(`· ${root}`)}\n`);
-  console.log(`${t.bang} bảng có dữ liệu cá nhân · ${c.redBold(t.chiXoaMem)} chỉ xóa mềm · ${c.yellowBold(t.chuaThayXoa)} không thấy xóa · ${t.xoaThatThuCong} xóa thật khi người dùng xóa · ${c.green(t.coDonTheoHan)} có job dọn\n`);
+  console.log(`${t.bang} bảng có dữ liệu cá nhân · ${c.redBold(t.chiXoaMem)} chỉ xóa mềm · ${c.yellowBold(t.chuaThayXoa)} không thấy xóa · ${t.xoaThatThuCong} xóa thật khi người dùng xóa · ${c.green(t.coDonTheoHan)} có job dọn${t.donTatMacDinh ? c.yellow(` (${t.donTatMacDinh} tắt mặc định)`) : ''}\n`);
   for (const s of ['chi-xoa-mem', 'chua-thay-xoa', 'xoa-that-thu-cong', 'co-don-theo-han']) {
     const list = r.bang.filter((b) => b.tinhTrang === s);
     if (!list.length) continue;
     console.log(`${TT_COLOR[s](TT_ICON[s])} ${c.bold(TINH_TRANG[s])} ${c.gray(`(${list.length})`)}`);
     for (const b of list.slice(0, 12)) {
       const ev = b.bangChung[0] ? c.gray(`  ${b.bangChung[0].file.replace(/\\/g, '/').split('/').pop()}:${b.bangChung[0].line}${b.bangChung[0].ham ? ` ${b.bangChung[0].ham}` : ''}`) : '';
-      console.log(`  ${pad(`${b.module.replace(/^\w+\.Plugins?\./, '')}.${b.table}`, 44)} ${pad(`${b.soCot} cột`, 7)}${b.nhayCam ? c.redBold(' nhạy cảm') : ''}${ev}`);
+      console.log(`  ${pad(`${b.module.replace(/^\w+\.Plugins?\./, '')}.${b.table}`, 44)} ${pad(`${b.soCot} cột`, 7)}${b.nhayCam ? c.redBold(' nhạy cảm') : ''}${b.tatMacDinh ? c.yellow(' tắt mặc định') : ''}${ev}`);
     }
     if (list.length > 12) console.log(c.gray(`  … và ${list.length - 12} bảng nữa (--format md để xem đủ)`));
     console.log('');
@@ -450,7 +467,7 @@ function cmdRetention() {
   if (outputMode(flag('--format')) === 'text') { printRetentionText(r, root); console.log(`\n${c.gray(lawFooter())}`); return; }
   const t = r.tomTat;
   console.log(`# Quyền xóa và thời hạn lưu — ${root}\n\n${DISCLAIMER} ${RETENTION_LIMIT}\n`);
-  console.log(`**${t.bang} bảng** có dữ liệu cá nhân: 🔴 ${t.chiXoaMem} chỉ xóa mềm · 🟡 ${t.chuaThayXoa} không thấy thao tác xóa · ⚪ ${t.xoaThatThuCong} xóa thật khi người dùng xóa · 🟢 ${t.coDonTheoHan} có job / hàm dọn theo thời hạn. ${t.nhayCamKhongDon} bảng nhạy cảm chưa có job dọn.\n`);
+  console.log(`**${t.bang} bảng** có dữ liệu cá nhân: 🔴 ${t.chiXoaMem} chỉ xóa mềm · 🟡 ${t.chuaThayXoa} không thấy thao tác xóa · ⚪ ${t.xoaThatThuCong} xóa thật khi người dùng xóa · 🟢 ${t.coDonTheoHan} có job / hàm dọn theo thời hạn${t.donTatMacDinh ? ` (${t.donTatMacDinh} trong số đó **tắt mặc định**: job chỉ chạy khi bật công tắc, dữ liệu vẫn nằm đó cho tới lúc bật)` : ''}. ${t.nhayCamKhongDon} bảng nhạy cảm chưa có job dọn.\n`);
   console.log('## Căn cứ\n');
   console.log(`- Xóa, hủy khi đã hoàn thành mục đích xử lý hoặc hết thời hạn lưu trữ; phải dùng biện pháp an toàn, ngăn khôi phục trái phép (${cite(CAN_CU.xoaKhiHetHan)}, khoản 1 điểm b, c và khoản 3). Xóa mềm (IsDeleted) không làm dữ liệu biến mất: bản ghi vẫn đọc được bằng truy vấn trực tiếp.`);
   console.log(`- Lưu trữ dữ liệu cá nhân vượt quá khoảng thời gian cần thiết bị xử phạt; biện pháp khắc phục là buộc hủy, xóa tới mức không thể khôi phục (${cite(CAN_CU.luuQuaHan)}, khoản 1 điểm c, khoản 4 điểm a).`);
@@ -460,7 +477,7 @@ function cmdRetention() {
     if (!list.length) continue;
     console.log(`## ${TINH_TRANG[s]} (${list.length})\n\n| Module | Bảng | Cột dữ liệu cá nhân | Nhạy cảm | Bằng chứng |\n|---|---|---|---|---|`);
     for (const b of list) {
-      const ev = b.bangChung.slice(0, 2).map((x) => `${x.file.replace(/\\/g, '/')}:${x.line}${x.ham ? ` (${x.ham})` : ''}${x.kieu === 'script' ? ' — script chạy tay' : ''}`).join('<br>') || (b.xoaMem ? `xóa mềm: ${b.file.replace(/\\/g, '/')}` : '—');
+      const ev = b.bangChung.slice(0, 2).map((x) => `${x.file.replace(/\\/g, '/')}:${x.line}${x.ham ? ` (${x.ham})` : ''}${x.kieu === 'script' ? ' — script chạy tay' : ''}${b.tatMacDinh ? ' — **tắt mặc định**' : ''}`).join('<br>') || (b.xoaMem ? `xóa mềm: ${b.file.replace(/\\/g, '/')}` : '—');
       console.log(`| ${b.module} | ${b.table} | ${b.cot.slice(0, 5).join(', ')}${b.cot.length > 5 ? ` (+${b.cot.length - 5})` : ''} | ${b.nhayCam ? '**có**' : ''} | ${ev} |`);
     }
     console.log('');

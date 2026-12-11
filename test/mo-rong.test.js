@@ -145,3 +145,43 @@ test('forms: thư thông báo nộp hồ sơ Mẫu 02a điền tên tổ chức'
   assert.match(md, /Mẫu số 02a/);
   assert.match(md, /Công ty A/);
 });
+
+// ── Bước che: phân loại theo thân hàm, và nằm ở lớp cổng gọi XUỐNG ───────────────────
+const GATEWAY_FILES = {
+  'Gateway/OpenAiAdapter.cs': 'public class OpenAiAdapter : ILlmAdapter { const string U = "https://api.openai.com/v1"; }',
+  'Gateway/ILlmAdapter.cs': 'public interface ILlmAdapter { }',
+  'Gateway/ILlmGateway.cs': 'public interface ILlmGateway { }',
+  'Channels/InboundService.cs': 'public class InboundService { ILlmGateway g; string Build(Msg m) => $"{m.SenderName} {m.PhoneNumber}"; }',
+};
+
+test('goiAi: hàm tên có "Mask" nhưng chỉ gắn thẻ theo dõi thì không được tính là che dữ liệu cá nhân', () => {
+  const dir = fixture({
+    ...GATEWAY_FILES,
+    // file nhắc tới "pii", "phone" ở chỗ khác — chữ có mặt trong tệp không làm hàm này che gì
+    'Gateway/LlmGateway.cs': 'public class LlmGateway : ILlmGateway { LlmGateway(ILlmAdapter a) {} string phone; void TagMasked(Session pii) { Activity.Current?.SetTag("masked", pii.Count); } }',
+  });
+  const r = goiAi(dir, { depth: 4 });
+  assert.notEqual(r.hamChe.find((h) => h.name === 'TagMasked')?.loai, 'ca-nhan');
+  assert.equal(r.coCheDuLieuCaNhan, false);
+});
+
+test('goiAi: bộ che nằm ở lớp mà cổng gọi xuống (được tiêm vào) vẫn được nhận, kể cả tên Tokenize', () => {
+  const dir = fixture({
+    ...GATEWAY_FILES,
+    'Gateway/LlmGateway.cs': 'public class LlmGateway : ILlmGateway { LlmGateway(ILlmAdapter a, IPiiGuard guard) {} }',
+    'Privacy/IPiiGuard.cs': 'public interface IPiiGuard { }',
+    'Privacy/PiiGuard.cs': 'public class PiiGuard : IPiiGuard { static Regex EmailRe = new("[a-z]+@[a-z.]+"); public string Tokenize(string text) { return EmailRe.Replace(text, "[EMAIL_1]"); } }',
+  });
+  const r = goiAi(dir, { depth: 4 });
+  assert.equal(r.hamChe.find((h) => h.name === 'Tokenize')?.loai, 'ca-nhan');
+  assert.equal(r.coCheDuLieuCaNhan, true);
+});
+
+test('goiAi: lớp có tên chứa Tokenize không bị tính như một hàm che', () => {
+  const dir = fixture({
+    ...GATEWAY_FILES,
+    'Gateway/LlmGateway.cs': 'public class LlmGateway : ILlmGateway { LlmGateway(ILlmAdapter a, PiiTokenizer t) { var x = new PiiTokenizer(); } }',
+    'Privacy/PiiTokenizer.cs': 'public class PiiTokenizer { }',
+  });
+  assert.ok(!goiAi(dir, { depth: 4 }).hamChe.some((h) => h.name === 'PiiTokenizer'));
+});

@@ -32,3 +32,21 @@ test('freshness: quá hạn tra lại ⇒ overdue', () => {
   assert.equal(freshness(ok).overdue, false);
   assert.equal(freshness(late).overdue, true);
 });
+
+test('freshness: danh sách phụ (mã số thuế nhà cung cấp nước ngoài) có hạn riêng, quá hạn làm cả kho quá hạn', () => {
+  const d = SOURCES.danhSachPhu[0];
+  const last = new Date(d.kiemNgay);
+  const sooner = new Date(last.getTime() + (d.hanNgay - 1) * 86_400_000);
+  const later = new Date(last.getTime() + (d.hanNgay + 1) * 86_400_000);
+  assert.equal(freshness(sooner).phu[0].overdue, false);
+  const f = freshness(later);
+  assert.equal(f.phu[0].overdue, true);
+  assert.equal(f.overdue, true, 'danh sách phụ quá hạn ⇒ law --status --fail-stale phải thất bại');
+});
+
+test('danh sách phụ: có nguồn, ngày hợp lệ, hạn dương', () => {
+  for (const d of SOURCES.danhSachPhu) {
+    assert.match(d.kiemNgay, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(d.hanNgay > 0 && d.nguon && d.dungO, d.id);
+  }
+});
